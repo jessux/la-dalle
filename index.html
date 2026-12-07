@@ -46,7 +46,7 @@ button:focus-visible{outline:4px solid var(--butter);outline-offset:3px}
 #ban{position:fixed;inset:21% 0 auto;text-align:center;font:clamp(30px,8vw,52px)/1.05 "Lilita One",Impact,sans-serif-black,sans-serif;color:var(--cream);text-shadow:0 4px 0 var(--deep),0 0 14px var(--deep);pointer-events:none;opacity:0;padding:0 16px}
 #ban.go{animation:ban 2s both}
 @keyframes ban{0%{opacity:0;transform:scale(1.6)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 16px;background:#0b0d10c4;overflow-y:auto}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 16px;background:#0b0d10c4;overflow-y:auto}
 .ov>:first-child{margin-top:auto}
 .ov>:last-child{margin-bottom:auto}
 .ov h2{color:var(--cream);font-size:clamp(32px,7vw,46px);line-height:1.05;text-align:center;text-wrap:balance}
@@ -231,7 +231,7 @@ function skills(focus) {
   }));
   if (focus) { const b = $('tal').children[ks.indexOf(focus)].lastChild; (b.disabled ? $('back') : b).focus(); }
 }
-function openSkills() { under = mode === 'end' ? 'end' : 'home'; $(under).hidden = true; $('chef').hidden = false; skills(); $('back').focus(); }
+function openSkills() { under = mode === 'end' ? 'end' : 'home'; $(under).hidden = true; $('chef').hidden = false; skills(); $('back').focus({ preventScroll: true }); $('chef').scrollTop = 0; }
 function closeSkills() { $('chef').hidden = true; $(under).hidden = false; $(under === 'end' ? 'again' : 'play').focus(); under = null; }
 function finish() {
   mode = 'end'; joy = null; jx = jy = 0;
