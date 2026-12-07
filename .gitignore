@@ -1,0 +1,4 @@
+la-dalle.apk
+*.idsig
+android/out/
+.claude/

@@ -1,0 +1,37 @@
+# À chaque push sur main : tests, APK signée, publiée en Release (l'appli s'y met à jour toute seule au lancement)
+name: APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests et équilibrage
+        run: node sim.test.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Outils Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35" > /dev/null
+      - name: Construire l'APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/cle.keystore"
+          # +2 : la version 2 est déjà installée à la main
+          export KEYSTORE="$RUNNER_TEMP/cle.keystore" VERSION=$((GITHUB_RUN_NUMBER + 2))
+          bash android/build.sh
+          echo "$VERSION" > version.txt
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: gh release create "v$VERSION" la-dalle.apk version.txt --title "La Dalle v$VERSION" --notes "${NOTES:-Version $VERSION}"
