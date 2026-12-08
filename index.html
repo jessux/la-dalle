@@ -75,6 +75,8 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 .r3{background:#ffe9a8}
 #bill,#inv{background:var(--cream);width:min(400px,100%);padding:18px 20px;border-radius:6px}
 #bill div,#inv div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+#inv div{align-items:center}#inv span{display:flex;align-items:center}
+#inv img{width:36px;height:36px;margin:-6px 8px -6px 0}
 #bill div b,#inv div b{font-size:19px;white-space:nowrap}
 #bill hr,#inv hr{border:0;border-top:3px dashed #c9b48c;margin:10px 0}
 #bill p:not(#rec),#inv p{font-weight:800;margin-bottom:4px}
@@ -173,11 +175,12 @@ function size() {
 }
 const home = () => ({ x: W / 2, y: H - 92 });
 function show(id) { if (id === 'paused') gear(); for (const s of ['home', 'pick', 'paused', 'end']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
+const pics = {}; // icônes des plats, en image une seule fois
 function gear() { // améliorations du personnage, affichées à la pause
   const base = newGame().s, line = (a, v) => `<div><span>${a}</span><b>${v}</b></div>`;
   const txt = k => (Object.values(TALENTS).find(t => t.s === k) || STATS[k]).t;
   const st = Object.keys(base).filter(k => Math.abs(G.s[k] - base[k]) > 1e-6 && (STATS[k] || Object.values(TALENTS).some(t => t.s === k)));
-  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n, 'niv. ' + l)).join('') +
+  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(`<img src="${pics[k] ||= R3.icons[k].toDataURL()}" alt="">` + (l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n), 'niv. ' + l)).join('') +
     (st.length ? '<hr><p>Bonus</p>' + st.map(k => `<div><span>${txt(k)(G.s[k] - base[k])}</span></div>`).join('') : '');
 }
 const chef = () => store.get('chef') || { pts: 0 }; // compétences permanentes, voir TALENTS dans sim.js
