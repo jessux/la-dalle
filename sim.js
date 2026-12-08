@@ -77,7 +77,9 @@ function newGame(T = {}) {
   };
 }
 
-const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 : 1);
+// Paliers tous les SIGNATURE niveaux : le 1er (recette signature) double les dégâts, chaque suivant +25 %
+const palier = L => Math.floor(L / SIGNATURE);
+const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 * Math.pow(1.25, palier(L) - 1) : 1);
 const pizzaCount = G => Math.min(1 + Math.ceil(G.w.pizza / 2) + G.s.qty, 12);
 const pizzaR = G => 78 + 22 * G.s.area;
 const soupR = G => Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area);
@@ -365,7 +367,7 @@ function drawCards(G) {
     if (isW) {
       const from = G.w[k] || 0, to = from + RAR[r].lv, sig = from < SIGNATURE && to >= SIGNATURE;
       out.push({ k, r, w: 1, to, sig, n: to >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n,
-        d: sig ? 'Recette signature : dégâts doublés' : from ? `Niveau ${from} → ${to}` : `Nouveau. ${WEAPONS[k].d}` });
+        d: sig ? 'Recette signature : dégâts doublés' : palier(to) > palier(from) ? `Palier ${palier(to)} : dégâts +25 %` : from ? `Niveau ${from} → ${to}` : `Nouveau. ${WEAPONS[k].d}` });
     } else {
       const v = k === 'qty' ? r - 1 : STATS[k].v * RAR[r].m;
       out.push({ k, r, w: 0, v, n: STATS[k].n, d: STATS[k].t(v) });

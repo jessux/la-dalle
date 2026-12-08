@@ -180,7 +180,7 @@ function gear() { // améliorations du personnage, affichées à la pause
   const base = newGame().s, line = (a, v) => `<div><span>${a}</span><b>${v}</b></div>`;
   const txt = k => (Object.values(TALENTS).find(t => t.s === k) || STATS[k]).t;
   const st = Object.keys(base).filter(k => Math.abs(G.s[k] - base[k]) > 1e-6 && (STATS[k] || Object.values(TALENTS).some(t => t.s === k)));
-  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(`<img src="${pics[k] ||= R3.icons[k].toDataURL()}" alt="">` + (l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n), 'niv. ' + l + (l < SIGNATURE ? '/' + SIGNATURE : ''))).join('') +
+  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(`<img src="${pics[k] ||= R3.icons[k].toDataURL()}" alt="">` + (l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n), 'niv. ' + l + '/' + (palier(l) + 1) * SIGNATURE)).join('') +
     (st.length ? '<hr><p>Bonus</p>' + st.map(k => `<div><span>${txt(k)(G.s[k] - base[k])}</span></div>`).join('') : '');
 }
 const chef = () => store.get('chef') || { pts: 0 }; // compétences permanentes, voir TALENTS dans sim.js
