@@ -274,7 +274,7 @@ function events() {
     else if (e.t === 'hurt') { redF = 1; beep('hurt', .1, 200, 70, .22, .16, 'square'); if (mode === 'play') navigator.vibrate?.(40); }
     else if (e.t === 'coin') beep('coin', .04, 1100, 1500, .05, .025);
     else if (e.t === 'item') { tune(659, 988); if (mode === 'play') banner(e.k === 'repas' ? 'Repas du personnel' : 'Tous les pourboires !'); }
-    else if (e.t === 'wave' && mode === 'play') { save(); banner(e.boss ? 'Le critique arrive !' : 'Vague ' + e.n); tune(...(e.boss ? [220, 208, 196] : [392, 523])); }
+    else if (e.t === 'wave' && mode === 'play') { save(); banner(e.boss ? 'Le critique arrive !' : e.horde ? 'Un car de touristes !' : 'Vague ' + e.n); tune(...(e.boss ? [220, 208, 196] : e.horde ? [392, 392, 523, 659] : [392, 523])); }
   }
   G.ev.length = 0;
 }

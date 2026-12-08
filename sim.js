@@ -102,6 +102,7 @@ function spawn(G, k, x, y) {
   G.e.push({ id: G.id++, k, x, y, hp, mhp: hp, r: K.r, fl: 0, ph: 0, slow: 0, cd: rnd(3, 1), st: 0, dx: 0, dy: 0, dir: 1 });
 }
 
+const HORDE = w => w >= 8 && w % 5 === 3, HORDE_X = 3; // vagues palier (8, 13, 18…) : un car de touristes, 3 fois plus de monstres
 const FEVER = 7, feverNeed = w => 35 + w * 14;
 const rateOf = G => G.s.rate * (G.ft > 0 ? 2 : 1);
 
@@ -289,9 +290,9 @@ function step(G, dt, ix, iy) {
     G.wt = 0; G.wave++;
     const boss = G.wave % 5 === 0;
     if (boss) for (let i = 0; i < 1 + Math.floor(G.wave / 15); i++) spawn(G, 'boss');
-    G.ev.push({ t: 'wave', n: G.wave, boss });
+    G.ev.push({ t: 'wave', n: G.wave, boss, horde: HORDE(G.wave) });
   }
-  G.sp += dt * (1.3 + G.wave * .6);
+  G.sp += dt * (1.3 + G.wave * .6) * (HORDE(G.wave) ? HORDE_X : 1);
   while (G.sp >= 1) {
     G.sp--;
     if (G.e.length >= MAX_E) continue;
