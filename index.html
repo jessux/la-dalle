@@ -73,11 +73,11 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 .card:focus-visible{outline-offset:-6px;outline-color:var(--k)}
 .r1{--k:#1c6fc4}.r2{--k:#8a35b8}.r3{--k:#c2410c}
 .r3{background:#ffe9a8}
-#bill{background:var(--cream);width:min(400px,100%);padding:18px 20px;border-radius:6px}
-#bill div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
-#bill div b{font-size:19px;white-space:nowrap}
-#bill hr{border:0;border-top:3px dashed #c9b48c;margin:10px 0}
-#bill p:not(#rec){font-weight:800;margin-bottom:4px}
+#bill,#inv{background:var(--cream);width:min(400px,100%);padding:18px 20px;border-radius:6px}
+#bill div,#inv div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+#bill div b,#inv div b{font-size:19px;white-space:nowrap}
+#bill hr,#inv hr{border:0;border-top:3px dashed #c9b48c;margin:10px 0}
+#bill p:not(#rec),#inv p{font-weight:800;margin-bottom:4px}
 #rec{color:var(--red);font:22px "Lilita One",Impact,sans-serif-black,sans-serif;text-align:center}
 #home .alt{margin-top:14px}
 .alt{display:block;margin-inline:auto;background:var(--deep);color:var(--cream);font-size:20px;padding:10px 24px;border-radius:14px;box-shadow:0 5px 0 #000}
@@ -125,7 +125,7 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
   <div><button id="cont" class="big" hidden></button><button id="play" class="big">Au fourneau</button><button class="alt skl">Compétences</button><p>Bouge avec le joystick. Les plats partent tout seuls. Touche les bonbonnes de gaz pour tout faire sauter.</p><small id="best"></small></div>
 </section>
 <section id="pick" class="ov" hidden><h2 id="pt"></h2><div id="cards"></div></section>
-<section id="paused" class="ov" hidden><h2>Pause</h2><button id="resume" class="big">Reprendre</button><button id="quit" class="alt">Sauvegarder et quitter</button></section>
+<section id="paused" class="ov" hidden><h2>Pause</h2><div id="inv"></div><button id="resume" class="big">Reprendre</button><button id="quit" class="alt">Sauvegarder et quitter</button></section>
 <section id="end" class="ov" hidden><h2>Tu es passé à la casserole</h2><div id="bill"></div><button id="again" class="big">Nouveau service</button><button class="alt skl">Compétences</button></section>
 <section id="chef" class="ov" hidden><h2 id="clv"></h2><p id="pts"></p><div id="tal"></div><button id="back" class="big">Retour</button></section>
 
@@ -172,7 +172,14 @@ function size() {
   view = R3.size(W, H, DPR, Z); if (G) Object.assign(G, view);
 }
 const home = () => ({ x: W / 2, y: H - 92 });
-function show(id) { for (const s of ['home', 'pick', 'paused', 'end']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
+function show(id) { if (id === 'paused') gear(); for (const s of ['home', 'pick', 'paused', 'end']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
+function gear() { // améliorations du personnage, affichées à la pause
+  const base = newGame().s, line = (a, v) => `<div><span>${a}</span><b>${v}</b></div>`;
+  const txt = k => (Object.values(TALENTS).find(t => t.s === k) || STATS[k]).t;
+  const st = Object.keys(base).filter(k => Math.abs(G.s[k] - base[k]) > 1e-6 && (STATS[k] || Object.values(TALENTS).some(t => t.s === k)));
+  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n, 'niv. ' + l)).join('') +
+    (st.length ? '<hr><p>Bonus</p>' + st.map(k => `<div><span>${txt(k)(G.s[k] - base[k])}</span></div>`).join('') : '');
+}
 const chef = () => store.get('chef') || { pts: 0 }; // compétences permanentes, voir TALENTS dans sim.js
 function fresh(g) {
   G = Object.assign(newGame(chef()), g, view);
