@@ -77,7 +77,9 @@ function newGame(T = {}) {
   };
 }
 
-const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 : 1);
+// Paliers tous les SIGNATURE niveaux : le 1er (recette signature) double les dégâts, chaque suivant +25 %
+const palier = L => Math.floor(L / SIGNATURE);
+const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 * Math.pow(1.25, palier(L) - 1) : 1);
 const pizzaCount = G => Math.min(1 + Math.ceil(G.w.pizza / 2) + G.s.qty, 12);
 const pizzaR = G => 78 + 22 * G.s.area;
 const soupR = G => Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area);
@@ -100,6 +102,7 @@ function spawn(G, k, x, y) {
   G.e.push({ id: G.id++, k, x, y, hp, mhp: hp, r: K.r, fl: 0, ph: 0, slow: 0, cd: rnd(3, 1), st: 0, dx: 0, dy: 0, dir: 1 });
 }
 
+const HORDE = w => w >= 8 && w % 5 === 3, HORDE_X = 3; // vagues palier (8, 13, 18…) : un car de touristes, 3 fois plus de monstres
 const FEVER = 7, feverNeed = w => 35 + w * 14;
 const rateOf = G => G.s.rate * (G.ft > 0 ? 2 : 1);
 
@@ -287,9 +290,9 @@ function step(G, dt, ix, iy) {
     G.wt = 0; G.wave++;
     const boss = G.wave % 5 === 0;
     if (boss) for (let i = 0; i < 1 + Math.floor(G.wave / 15); i++) spawn(G, 'boss');
-    G.ev.push({ t: 'wave', n: G.wave, boss });
+    G.ev.push({ t: 'wave', n: G.wave, boss, horde: HORDE(G.wave) });
   }
-  G.sp += dt * (1.3 + G.wave * .6);
+  G.sp += dt * (1.3 + G.wave * .6) * (HORDE(G.wave) ? HORDE_X : 1);
   while (G.sp >= 1) {
     G.sp--;
     if (G.e.length >= MAX_E) continue;
@@ -365,7 +368,7 @@ function drawCards(G) {
     if (isW) {
       const from = G.w[k] || 0, to = from + RAR[r].lv, sig = from < SIGNATURE && to >= SIGNATURE;
       out.push({ k, r, w: 1, to, sig, n: to >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n,
-        d: sig ? 'Recette signature : dégâts doublés' : from ? `Niveau ${from} → ${to}` : `Nouveau. ${WEAPONS[k].d}` });
+        d: sig ? 'Recette signature : dégâts doublés' : palier(to) > palier(from) ? `Palier ${palier(to)} : dégâts +25 %` : from ? `Niveau ${from} → ${to}` : `Nouveau. ${WEAPONS[k].d}` });
     } else {
       const v = k === 'qty' ? r - 1 : STATS[k].v * RAR[r].m;
       out.push({ k, r, w: 0, v, n: STATS[k].n, d: STATS[k].t(v) });
