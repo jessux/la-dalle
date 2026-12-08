@@ -30,6 +30,7 @@ const STATS = {
   regen:  { n: 'Bouillon maison',   v: .6,  t: x => `+${x.toFixed(1).replace('.', ',')} PV par seconde` },
   mag:    { n: 'Bons pourboires',   v: .30, t: x => `+${pc(x)} % de portée de ramassage`, max: 5 },
   crit:   { n: 'Pincée de génie',   v: .07, t: x => `+${pc(x)} % de chance de critique` },
+  luck:   { n: 'Trèfle à quatre feuilles', v: 1, t: x => `+${fr(x)} de chance : plus d'aimants et de cartes épiques` },
   qty:    { n: 'Double service',    v: 1,   t: x => `+${x} plat à chaque envoi`.replace('+2 plat', '+2 plats'), max: 8, min: 2 },
 };
 const RAR = [
