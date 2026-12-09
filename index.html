@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--butter);outline-offset:3px}
 #btns button{width:44px;height:44px;border-radius:12px;background:var(--deep);display:grid;place-items:center}
 #btns svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .off .snd{display:none}
-#ban{position:fixed;inset:21% 0 auto;text-align:center;font:clamp(30px,8vw,52px)/1.05 "Lilita One",Impact,sans-serif-black,sans-serif;color:var(--cream);text-shadow:0 4px 0 var(--deep),0 0 14px var(--deep);pointer-events:none;opacity:0;padding:0 16px}
+#ban{position:fixed;inset:max(21%,196px) 0 auto;text-align:center;font:clamp(30px,8vw,52px)/1.05 "Lilita One",Impact,sans-serif-black,sans-serif;color:var(--cream);text-shadow:0 4px 0 var(--deep),0 0 14px var(--deep);pointer-events:none;opacity:0;padding:0 16px}
 #ban.go{animation:ban 2s both}
 @keyframes ban{0%{opacity:0;transform:scale(1.6)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 16px;background:#0b0d10c4;overflow-y:auto}
@@ -173,7 +173,7 @@ function size() {
   Z = Math.min(1.7, Math.max(.62, Math.sqrt(W * H / 560000)));
   view = R3.size(W, H, DPR, Z); if (G) Object.assign(G, view);
 }
-const home = () => ({ x: W / 2, y: H - 92 });
+const home = () => ({ x: W / 2, y: H - 150 });
 function show(id) { if (id === 'paused') gear(); for (const s of ['home', 'pick', 'paused', 'end']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
 const pics = {}; // icônes des plats, en image une seule fois
 function gear() { // améliorations du personnage, affichées à la pause
