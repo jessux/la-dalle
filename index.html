@@ -69,6 +69,7 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 .card canvas{width:92px;height:92px}
 .card b{font-size:23px;line-height:1.1}
 .card span{font:600 16px/1.3 Nunito,sans-serif}
+.card span i{display:block;margin-top:4px;font-style:normal;font-weight:800;color:var(--red)}
 .card:hover,.card:focus-visible{background:#fff}
 .card:focus-visible{outline-offset:-6px;outline-color:var(--k)}
 .r1{--k:#1c6fc4}.r2{--k:#8a35b8}.r3{--k:#c2410c}
@@ -247,7 +248,7 @@ function offer() {
   $('pt').textContent = G.picks[0] >= 2 ? tr('Le critique est conquis !', 'The critic loved it!') : tr('Niveau ', 'Level ') + (G.lvl - G.picks.filter(p => !p).length + 1);
   $('cards').replaceChildren(...G.cards.map(c => {
     const b = document.createElement('button'), e = document.createElement('em'), n = document.createElement('b'), d = document.createElement('span'), i = document.createElement('canvas');
-    b.className = 'card ' + (c.fu ? 'fu' : 'r' + c.r); e.textContent = c.fu ? (Object.keys(G.f).length ? tr('Dernière recette secrète', 'Last secret recipe') : tr(`Recette secrète · ${FUSION_MAX} max`, `Secret recipe · ${FUSION_MAX} max`)) : RAR[c.r].n; n.textContent = c.n; d.textContent = c.d;
+    b.className = 'card ' + (c.fu ? 'fu' : 'r' + c.r); e.textContent = c.fu ? (Object.keys(G.f).length ? tr('Dernière recette secrète', 'Last secret recipe') : tr(`Recette secrète · ${FUSION_MAX} max`, `Secret recipe · ${FUSION_MAX} max`)) : RAR[c.r].n; n.textContent = c.n; d.textContent = c.d; if (c.c) { const x = document.createElement('i'); x.textContent = c.c; d.append(x); } // contrepartie
     i.width = i.height = 220; i.getContext('2d').drawImage(R3.icons[c.k], 0, 0);
     b.append(e, i, n, d); b.onclick = () => take(c); return b;
   }));

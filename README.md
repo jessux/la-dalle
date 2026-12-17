@@ -26,16 +26,16 @@ Un jeu de survie culinaire en 3D : des hordes de monstres affamés déboulent da
 
 ## Au menu
 
-| Plat | Ce qu'il fait | Recette signature |
-|---|---|---|
-| 🍅 Tomates | Lancées sur le plus proche | Coulis royal |
-| 🍕 Pizzas | Tournent autour de toi | Quatre fromages |
-| 🌶️ Piments | Explosent en zone | Volcan |
-| 🍝 Spaghettis | Rebondissent d'un monstre à l'autre | Nouille éternelle |
-| 🍲 Soupe | Flaque qui nourrit et ralentit | Grande marmite |
-| 🥖 Baguettes | Traversent tout, puis reviennent | Baguette d'or |
+| Plat | Ce qu'il fait | Recette signature (niveau 6) | Contrepartie |
+|---|---|---|---|
+| 🍅 Tomates | Lancées sur le plus proche | Coulis royal : chaque tomate éclate, et chaque monstre qu'elle rassasie éclate à son tour (réaction en chaîne) | −30 % de PV max |
+| 🍕 Pizzas | Tournent autour de toi | Quatre fromages : une 2e couronne, plus large, en sens inverse | Tu marches 25 % moins vite |
+| 🌶️ Piments | Explosent en zone | Volcan : ils pleuvent sur tout l'écran, 2× plus nombreux | Leurs explosions te brûlent aussi |
+| 🍝 Spaghettis | Rebondissent d'un monstre à l'autre | Nouille éternelle : rebondit sur tous les monstres de l'écran | 30 % de monstres en plus |
+| 🍲 Soupe | Flaque qui nourrit et ralentit | Grande marmite : couvre tout l'écran | Tomates 2× plus lentes |
+| 🥖 Baguettes | Traversent tout, puis reviennent | Baguette d'or : 2× plus nombreuses, 2× plus grosses | −40 % de pourboires |
 
-Chaque plat passe un **palier tous les 6 niveaux** : au niveau 6 il devient sa recette signature (dégâts doublés), puis chaque palier suivant ajoute +25 % de dégâts.
+Chaque plat passe un **palier tous les 6 niveaux**. Au niveau 6, la recette signature double ses dégâts et change son effet, **mais elle a une contrepartie** pour toute la partie : refuser la carte, c'est rester au niveau 5. Chaque palier suivant ajoute +25 % de dégâts.
 
 ## Le service
 

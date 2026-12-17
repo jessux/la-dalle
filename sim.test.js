@@ -67,6 +67,19 @@ assert(med(bots) >= 8 && med(bots) <= 50, 'durée de partie raisonnable'); // bo
   G.over = true; G.p.hp = 0; S.revive(G);
   assert(!G.over && G.rev && G.p.hp === G.s.maxhp && G.p.inv > 0, 'résurrection');
 }
+// Recettes signature : un bonus et une contrepartie ; coulis royal en réaction en chaîne
+{
+  seed = 3; const G = S.newGame(); G.w = { tomate: 5 }; G.picks = [0];
+  let c; for (let i = 0; i < 300 && !c; i++) c = S.drawCards(G).find(q => q.sig && q.k === 'tomate');
+  assert(c && c.c, 'la carte signature annonce sa contrepartie');
+  const hp = G.s.maxhp; S.choose(G, c);
+  assert(G.w.tomate >= 6 && Math.abs(G.s.maxhp - hp * .7) < 1e-9, 'coulis royal : −30 % de PV max');
+  G.picks = []; G.e = []; G.gas = []; G.gt = 99; G.cd.tomate = 99; G.sp = -99; G.ev.length = 0;
+  for (let i = 0; i < 6; i++) G.e.push({ id: 900 + i, k: 'gob', x: 80 + i * 40, y: 300, hp: 1, mhp: 1, r: 14, fl: 0, ph: 0, slow: 0, cd: 9, st: 0, dx: 0, dy: 0, dir: 1 });
+  G.b.push({ k: 'tomate', x: 40, y: 300, vx: 480, vy: 0, l: 1, r: 9, d: 10, pc: 0, h: [] });
+  for (let i = 0; i < 30; i++) S.step(G, 1 / 30, 0, 0);
+  assert(!G.e.some(e => e.id >= 900), 'une tomate, et toute la file éclate de proche en proche');
+}
 // Compétences : coût croissant, effets appliqués, la chance paie
 const T = { pts: 3 };
 assert(S.learn(T, 'force') && S.learn(T, 'force') && !S.learn(T, 'force'), 'rang r coûte r + 1');

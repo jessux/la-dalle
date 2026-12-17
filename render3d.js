@@ -245,6 +245,7 @@ const R3 = (() => {
     if (e.t === 'kill') pops.push({ ...e, l: e.k === 'boss' ? .5 : .13, L: e.k === 'boss' ? .5 : .13 });
     else if (e.t === 'boom') boom(e.x, e.y, e.r, e.big);
     else if (e.t === 'hit' && (e.s === 'tomate' || e.s === 'baguette')) for (let i = 0; i < 2; i++) emit('smoke', e.x * U, .7, e.y * U, rd(2.5, -2.5), rd(4, 1), rd(2.5, -2.5), .35, .16, .5, e.s === 'tomate' ? [[.9, .12, .05], [.5, .03, .02]] : [[.9, .7, .4], [.7, .5, .3]], .8, 12);
+    else if (e.t === 'splash') { const R = e.r * U; for (let i = 0; i < 7; i++) { const a = rd(TAU); emit('smoke', e.x * U, .5, e.y * U, Math.cos(a) * R * 3.5, rd(2, .5), Math.sin(a) * R * 3.5, .3, .2, R * .9, [[.9, .12, .05], [.5, .03, .02]], .85, 8); } } // coulis royal
     else if (e.t === 'chain') {
       for (let i = 2; i < e.pts.length; i += 2) {
         const [ax, ay, bx, by] = e.pts.slice(i - 2, i + 2), N = 6, d = Math.hypot(bx - ax, by - ay); let px = ax, py = ay, ph = .9;
@@ -298,7 +299,7 @@ const R3 = (() => {
 
     for (const k of ['gob', 'vif', 'gros', 'crache', 'gelee', 'mini']) pool(k, 420, geo(k), skinMat); pool('boss', 12, geo('boss'), skinMat); for (const k in inst) inst[k].receiveShadow = true;
     pool('ombre', 420, new T.SphereGeometry(1, 9, 7), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true); // seule géométrie à projeter l'ombre des monstres
-    for (const [k, n] of [['tomate', 260], ['pizza', 14], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
+    for (const [k, n] of [['tomate', 260], ['pizza', 26], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
     pool('nouille', 600); pool('grille', 40);
     const flat = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tx = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     const deco = (k, n, m, o) => { pool(k, n, o && o.g || flat, m); inst[k].renderOrder = 1; inst[k].receiveShadow = !!(o && o.s); };
@@ -407,7 +408,7 @@ const R3 = (() => {
     if (dt && fever) for (let i = 0; i < 2; i++) emit('fire', px + rd(.35, -.35), rd(1.4, .1), pz + rd(.3, -.3), 0, rd(2.5, 1), 0, .4, .75, .2, FIRE, .5);
     if (dt && p.mv > .5 && Math.random() < .25) emit('smoke', px, .1, pz, rd(.5, -.5), .4, rd(.5, -.5), .5, .25, .7, STEAM, .12);
     soup.visible = !!G.w.soupe;
-    if (G.w.soupe) { const r = soupR(G) * U * (1 + Math.sin(time * 3) * .015); add('ring', px, .05, pz, r, 0, 0, 0, .8, .35, .06); soup.position.set(px, .03, pz); soup.scale.set(r, 1, r); soup.material.bumpMap.offset.set(time * .06, time * .04); soup.material.emissive.set(G.w.soupe >= SIGNATURE ? '#7a2400' : '#2a0c00'); if (dt && Math.random() < .3) { const a = rd(TAU), d = Math.sqrt(Math.random()) * r; emit('smoke', px + Math.cos(a) * d, .1, pz + Math.sin(a) * d, 0, 1.1, 0, 1, .3, 1, STEAM, .13); } }
+    if (G.w.soupe) { const r = soupR(G) * U * (1 + Math.sin(time * 3) * .015); add('ring', px, .05, pz, r, 0, 0, 0, .8, .35, .06); soup.position.set(px, .03, pz); soup.scale.set(r, 1, r); soup.material.opacity = G.w.soupe >= SIGNATURE ? .32 : .6; soup.material.bumpMap.offset.set(time * .06, time * .04); soup.material.emissive.set(G.w.soupe >= SIGNATURE ? '#7a2400' : '#2a0c00'); if (dt && Math.random() < .3) { const a = rd(TAU), d = Math.sqrt(Math.random()) * r; emit('smoke', px + Math.cos(a) * d, .1, pz + Math.sin(a) * d, 0, 1.1, 0, 1, .3, 1, STEAM, .13); } }
 
     for (const l of lights) { l.u *= Math.exp(-dt * 9); l.intensity = l.u < .5 ? 0 : l.u; }
     stepParticles(dt);
