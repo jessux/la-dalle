@@ -26,16 +26,31 @@ Un jeu de survie culinaire en 3D : des hordes de monstres affamés déboulent da
 
 ## Au menu
 
-| Plat | Ce qu'il fait | Recette signature (niveau 6) | Contrepartie |
-|---|---|---|---|
-| 🍅 Tomates | Lancées sur le plus proche | Coulis royal : chaque tomate éclate, et chaque monstre qu'elle rassasie éclate à son tour (réaction en chaîne) | −30 % de PV max |
-| 🍕 Pizzas | Tournent autour de toi | Quatre fromages : une 2e couronne, plus large, en sens inverse | Tu marches 25 % moins vite |
-| 🌶️ Piments | Explosent en zone | Volcan : ils pleuvent sur tout l'écran, 2× plus nombreux | Leurs explosions te brûlent aussi |
-| 🍝 Spaghettis | Rebondissent d'un monstre à l'autre | Nouille éternelle : rebondit sur tous les monstres de l'écran | 30 % de monstres en plus |
-| 🍲 Soupe | Flaque qui nourrit et ralentit | Grande marmite : couvre tout l'écran | Tomates 2× plus lentes |
-| 🥖 Baguettes | Traversent tout, puis reviennent | Baguette d'or : 2× plus nombreuses, 2× plus grosses | −40 % de pourboires |
+| Plat | Ce qu'il fait | Recette signature (niveau 6) |
+|---|---|---|
+| 🍅 Tomates | Lancées sur le plus proche | Coulis royal |
+| 🍕 Pizzas | Tournent autour de toi | Quatre fromages |
+| 🌶️ Piments | Explosent en zone | Volcan |
+| 🍝 Spaghettis | Rebondissent d'un monstre à l'autre | Nouille éternelle |
+| 🍲 Soupe | Flaque qui nourrit et ralentit | Grande marmite |
+| 🥖 Baguettes | Traversent tout, puis reviennent | Baguette d'or |
 
-Chaque plat passe un **palier tous les 6 niveaux**. Au niveau 6, la recette signature double ses dégâts et change son effet, **mais elle a une contrepartie** pour toute la partie : refuser la carte, c'est rester au niveau 5. Chaque palier suivant ajoute +25 % de dégâts.
+Chaque plat passe un **palier tous les 6 niveaux** : au niveau 6, la recette signature double ses dégâts, puis chaque palier ajoute +25 %.
+
+## Les recettes secrètes
+
+À partir de la **vague 20**, un plat en recette signature plus le bon ingrédient donne une recette secrète : un bonus extraordinaire, **mais une grosse contrepartie** pour toute la partie. **2 au plus par partie** : il faut choisir, ou s'en passer.
+
+| Recette secrète | Combinaison | Bonus | Contrepartie |
+|---|---|---|---|
+| Sauce arrabbiata | Tomates + piments | Traînée de sauce qui brûle, et les tomates éclatent en réaction en chaîne | PV max divisés par 2 |
+| Calzone | Pizzas + baguettes | 2e couronne en sens inverse, et plus aucun crachat ne passe | Tu marches 30 % moins vite |
+| Chili con carne | Piments + soupe | Les piments pleuvent sur tout l'écran (2× plus), et chaque coup reçu fait tout sauter | Leurs explosions te brûlent aussi, fort |
+| Bolognaise | Spaghettis + tomates | Les nouilles rebondissent bien plus loin et ligotent les monstres, sur tout l'écran au niveau 5 | Monstres 2× plus résistants |
+| Minestrone | Soupe + spaghettis | La soupe déborde et soigne, puis couvre tout l'écran au niveau 5 | Plus aucune tomate |
+| Fougasse | Baguettes + pizzas | 2× plus de baguettes, 2× plus grosses, qui repoussent les monstres | −50 % de pourboires |
+
+Une fois prise, la recette secrète s'améliore avec des **cartes d'amélioration**, jusqu'au niveau 5 : +25 % de dégâts du plat à chaque niveau et un effet plus fort (soupe plus grande, nouilles qui rebondissent plus loin, éclaboussures plus larges…). La contrepartie ne se paie qu'une fois. Le **livre de recettes** garde celles que tu as trouvées.
 
 ## Le service
 
@@ -45,7 +60,6 @@ Chaque plat passe un **palier tous les 6 niveaux**. Au niveau 6, la recette sign
 - Chaque vague survécue rapporte **1 point de compétence** pour faire progresser ton chef entre les parties (Poigne de fer, Estomac d'acier, Bonne étoile…).
 - La pause montre tes plats et tous tes bonus, et la partie est **sauvegardée** : tu peux quitter et reprendre plus tard.
 - **Commandes du service** : trois défis gardés d'une partie à l'autre (vagues, critiques, bonbonnes…), chacun rapporte des points de compétence en plus.
-- **Recettes secrètes** : un plat en recette signature plus le bon ingrédient donne une carte qui change ta façon de jouer, **2 au plus par partie** : traînée de sauce qui brûle (Sauce arrabbiata), monstres ligotés (Bolognaise), soin à chaque monstre rassasié par la soupe (Minestrone), couronne de pizzas qui arrête les crachats (Calzone), explosion à chaque coup reçu (Chili con carne), baguettes qui repoussent tout (Fougasse). Le **livre de recettes** garde celles que tu as trouvées.
 - Le jeu est en **anglais** si ton navigateur n'est pas en français (`?lang=fr` ou `?lang=en` pour forcer).
 - À la fin, l'addition te dit ce que tu as **presque** eu : un record, une commande ou une recette à portée de main.
 - Une fois par partie, tu peux **revivre** en regardant une pub de 30 secondes. C'est toi qui choisis : pas de pub si tu refuses.

@@ -30,6 +30,7 @@ h1 span{display:block;font-size:.55em;color:#fff5dc}
   R3.init(cv);
   const G = Object.assign(newGame(), R3.size(W, CH, 1, m / 380), { wave: 14 });
   G.w = { tomate: 7, pizza: 7, baguette: 4, spaghetti: 6, piment: 5 };
+  G.f = { pizza: 2, tomate: 2 }; // recettes secrètes : 2e couronne de pizzas, tomates qui éclatent
   const KS = ['gob', 'gob', 'vif', 'gros', 'crache', 'gelee', 'mini'];
   for (let i = 0; i < 110; i++) { const a = Math.random() * 7, d = 250 + Math.random() ** .7 * Math.max(G.vw, G.vh) * .6; spawn(G, KS[i % 7], Math.cos(a) * d, Math.sin(a) * d * .8); }
   spawn(G, 'boss', G.vw * .3, G.vh * (W > H ? .06 : -.02));

@@ -115,6 +115,7 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 .rc b{display:block;font-size:20px}
 .rc span{display:block;font-weight:800}
 .rc small{display:block;color:#8a6f55;font-size:14px}
+.rc small i{font-style:normal;font-weight:800;color:var(--red)}
 @media(max-width:600px){
 #cards{grid-template-columns:minmax(0,1fr);gap:12px}
 .card{grid-template-columns:76px minmax(0,1fr);justify-items:start;text-align:left;column-gap:14px;row-gap:2px;padding-bottom:18px}
@@ -248,7 +249,7 @@ function offer() {
   $('pt').textContent = G.picks[0] >= 2 ? tr('Le critique est conquis !', 'The critic loved it!') : tr('Niveau ', 'Level ') + (G.lvl - G.picks.filter(p => !p).length + 1);
   $('cards').replaceChildren(...G.cards.map(c => {
     const b = document.createElement('button'), e = document.createElement('em'), n = document.createElement('b'), d = document.createElement('span'), i = document.createElement('canvas');
-    b.className = 'card ' + (c.fu ? 'fu' : 'r' + c.r); e.textContent = c.fu ? (Object.keys(G.f).length ? tr('Dernière recette secrète', 'Last secret recipe') : tr(`Recette secrète · ${FUSION_MAX} max`, `Secret recipe · ${FUSION_MAX} max`)) : RAR[c.r].n; n.textContent = c.n; d.textContent = c.d; if (c.c) { const x = document.createElement('i'); x.textContent = c.c; d.append(x); } // contrepartie
+    b.className = 'card ' + (c.fu ? 'fu' : 'r' + c.r); e.textContent = c.up ? tr('Amélioration · recette secrète', 'Upgrade · secret recipe') : c.fu ? (Object.keys(G.f).length ? tr('Dernière recette secrète', 'Last secret recipe') : tr(`Recette secrète · ${FUSION_MAX} max`, `Secret recipe · ${FUSION_MAX} max`)) : RAR[c.r].n; n.textContent = c.n; d.textContent = c.d; if (c.c) { const x = document.createElement('i'); x.textContent = c.c; d.append(x); } // contrepartie
     i.width = i.height = 220; i.getContext('2d').drawImage(R3.icons[c.k], 0, 0);
     b.append(e, i, n, d); b.onclick = () => take(c); return b;
   }));
@@ -285,7 +286,7 @@ function book() {
     const f = FUSIONS[k], ok = fu[k];
     return `<div class="rc${ok ? '' : ' off'}"><img src="${pic(k)}" alt=""><p><b>${ok ? f.n : tr('Recette secrète', 'Secret recipe')}</b>` +
       `<span>${ok ? `${WEAPONS[k].sig} + ${WEAPONS[f.i].n}` : tr(`${WEAPONS[k].n} en recette signature + ???`, `Signature ${WEAPONS[k].n.toLowerCase()} + ???`)}</span>` +
-      `<small>${ok ? f.d : lv[k] ? tr(`${WEAPONS[k].n} : meilleur niveau ${lv[k]}`, `${WEAPONS[k].n}: best level ${lv[k]}`) : tr('Plat encore jamais cuisiné', 'Dish never cooked yet')}</small></p></div>`;
+      `<small>${ok ? `${f.d} <i>${f.c}</i>` : lv[k] ? tr(`${WEAPONS[k].n} : meilleur niveau ${lv[k]}`, `${WEAPONS[k].n}: best level ${lv[k]}`) : tr('Plat encore jamais cuisiné', 'Dish never cooked yet')}</small></p></div>`;
   }).join('');
 }
 function openPanel(id) { under = mode === 'end' ? 'end' : 'home'; panel = id; $(under).hidden = true; $(id).hidden = false; id === 'chef' ? skills() : book(); $(id).querySelector('.big').focus({ preventScroll: true }); $(id).scrollTop = 0; }
@@ -321,7 +322,7 @@ function finish() {
   for (const k in G.w) {
     const l = G.w[k];
     if (l < SIGNATURE && l >= SIGNATURE - 2) near.push(tr(`${WEAPONS[k].n} à ${SIGNATURE - l} niveau${s(SIGNATURE - l)} de la recette signature`, `${WEAPONS[k].n}: ${SIGNATURE - l} level${s(SIGNATURE - l)} from the signature recipe`));
-    else if (l >= SIGNATURE && !G.f[k] && !(T.fu || {})[k]) near.push(tr(`${WEAPONS[k].sig} + un autre plat = une recette secrète…`, `${WEAPONS[k].sig} + another dish = a secret recipe…`));
+    else if (l >= SIGNATURE && !G.f[k] && !(T.fu || {})[k]) near.push(tr(`${WEAPONS[k].sig} + un autre plat = une recette secrète, dès la vague ${FUSION_WAVE}…`, `${WEAPONS[k].sig} + another dish = a secret recipe, from wave ${FUSION_WAVE}…`));
   }
   const [tk, gap] = Object.keys(TALENTS).map(k => [k, (T[k] || 0) + 1 - T.pts]).sort((x, y) => x[1] - y[1])[0];
   const top = near.slice(0, 2).concat(gap <= 0 ? tr(`De quoi améliorer ${TALENTS[tk].n} !`, `You can upgrade ${TALENTS[tk].n}!`) : tr(`Plus que ${gap} point${s(gap)} pour ${TALENTS[tk].n} rang ${(T[tk] || 0) + 1}`, `${gap} more point${s(gap)} for ${TALENTS[tk].n} rank ${(T[tk] || 0) + 1}`));
@@ -354,7 +355,7 @@ function events() {
     else if (e.t === 'coin') beep('coin', .04, 1100, 1500, .05, .025);
     else if (e.t === 'item') { tune(659, 988); if (mode === 'play') banner(e.k === 'repas' ? tr('Repas du personnel', 'Staff meal') : tr('Tous les pourboires !', 'All the tips!')); }
     else if (e.t === 'order') { if (mode === 'play') { banner(tr(`Commande servie ! +${e.o.r} pts`, `Order served! +${e.o.r} pts`)); tune(659, 784, 988); } }
-    else if (e.t === 'fusion') { banner(tr('Recette secrète : ', 'Secret recipe: ') + FUSIONS[e.k].n); tune(523, 784, 1047, 1319); }
+    else if (e.t === 'fusion') { banner(e.lv > 1 ? FUSIONS[e.k].n + tr(' niveau ', ' level ') + e.lv : tr('Recette secrète : ', 'Secret recipe: ') + FUSIONS[e.k].n); tune(523, 784, 1047, 1319); }
     else if (e.t === 'wave' && mode === 'play') { save(); banner(e.boss ? tr('Le critique arrive !', 'The food critic is here!') : e.horde ? tr('Un car de touristes !', 'A tourist bus!') : tr('Vague ', 'Wave ') + e.n); tune(...(e.boss ? [220, 208, 196] : e.horde ? [392, 392, 523, 659] : [392, 523])); }
   }
   G.ev.length = 0;

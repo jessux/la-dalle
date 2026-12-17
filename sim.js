@@ -16,18 +16,12 @@ const KINDS = {
 };
 
 const WEAPONS = {
-  tomate:    { n: tr('Tomates', 'Tomatoes'), sig: tr('Coulis royal', 'Royal Coulis'), d: tr('Lancées sur le plus proche', 'Thrown at the closest monster'),
-    sb: tr("Chaque tomate éclate, et chaque monstre rassasié par une tomate éclate à son tour.", 'Every tomato bursts, and every monster a tomato fills up bursts in turn.'), sc: tr('Mais −30 % de PV max.', 'But −30% max HP.'), x: G => { G.s.maxhp *= .7; G.p.hp = Math.min(G.p.hp, G.s.maxhp); } },
-  pizza:     { n: 'Pizzas', sig: tr('Quatre fromages', 'Four Cheese'), d: tr('Tournent autour de toi', 'Spin around you'),
-    sb: tr('Deux couronnes de pizzas, qui tournent en sens inverse.', 'Two rings of pizzas, spinning in opposite directions.'), sc: tr('Mais tu marches 25 % moins vite.', 'But you walk 25% slower.'), x: G => { G.s.speed *= .75; } },
-  piment:    { n: tr('Piments', 'Chili Peppers'), sig: tr('Volcan', 'Volcano'), d: tr('Explosent en zone', 'Explode in an area'),
-    sb: tr("Les piments pleuvent sur tout l'écran, 2× plus nombreux.", 'Chili peppers rain over the whole screen, twice as many.'), sc: tr('Mais leurs explosions te brûlent aussi.', 'But their blasts burn you too.') },
-  spaghetti: { n: tr('Spaghettis', 'Spaghetti'), sig: tr('Nouille éternelle', 'Eternal Noodle'), d: tr("Rebondissent d'un monstre à l'autre", 'Bounce from monster to monster'),
-    sb: tr("Les nouilles rebondissent sur tous les monstres de l'écran.", 'Noodles bounce through every monster on screen.'), sc: tr("Mais l'odeur attire 30 % de monstres en plus.", 'But the smell draws 30% more monsters.') },
-  soupe:     { n: tr('Soupe', 'Soup'), sig: tr('Grande marmite', 'Great Cauldron'), d: tr('Flaque qui nourrit et ralentit', 'A puddle that feeds and slows'),
-    sb: tr("La soupe couvre tout l'écran.", 'The soup covers the whole screen.'), sc: tr('Mais tes tomates tirent 2× moins vite.', 'But your tomatoes fire half as fast.') },
-  baguette:  { n: 'Baguettes', sig: tr("Baguette d'or", 'Golden Baguette'), d: tr('Traversent tout, puis reviennent', 'Go through everything, then come back'),
-    sb: tr('2× plus de baguettes, 2× plus grosses.', 'Twice as many baguettes, twice as big.'), sc: tr('Mais elle coûte cher : −40 % de pourboires.', "But it's pricey: −40% tips."), x: G => { G.s.gain *= .6; } },
+  tomate:    { n: tr('Tomates', 'Tomatoes'), sig: tr('Coulis royal', 'Royal Coulis'), d: tr('Lancées sur le plus proche', 'Thrown at the closest monster') },
+  pizza:     { n: 'Pizzas', sig: tr('Quatre fromages', 'Four Cheese'), d: tr('Tournent autour de toi', 'Spin around you') },
+  piment:    { n: tr('Piments', 'Chili Peppers'), sig: tr('Volcan', 'Volcano'), d: tr('Explosent en zone', 'Explode in an area') },
+  spaghetti: { n: tr('Spaghettis', 'Spaghetti'), sig: tr('Nouille éternelle', 'Eternal Noodle'), d: tr("Rebondissent d'un monstre à l'autre", 'Bounce from monster to monster') },
+  soupe:     { n: tr('Soupe', 'Soup'), sig: tr('Grande marmite', 'Great Cauldron'), d: tr('Flaque qui nourrit et ralentit', 'A puddle that feeds and slows') },
+  baguette:  { n: 'Baguettes', sig: tr("Baguette d'or", 'Golden Baguette'), d: tr('Traversent tout, puis reviennent', 'Go through everything, then come back') },
 };
 
 // v = valeur en rareté commune, multipliée par RAR[r].m
@@ -71,18 +65,33 @@ function learn(T, k) { // T : profil sauvegardé { pts, force, coeur, ... }
   if (!TALENTS[k] || !(T.pts >= r + 1)) return false;
   T.pts -= r + 1; T[k] = r + 1; return true;
 }
-// Recettes secrètes : un plat en recette signature + un autre plat (l'ingrédient) = une carte qui change la façon de jouer.
-// FUSION_MAX par partie seulement : il faut choisir.
-const FUSION_MAX = 2;
+// Recettes secrètes : un plat en recette signature + un autre plat (l'ingrédient), à partir de la vague FUSION_WAVE.
+// Un bonus extraordinaire et une grosse contrepartie (x : payée une fois, à la découverte), FUSION_MAX par partie : il faut choisir.
+// Puis des cartes d'amélioration jusqu'au niveau FUSION_LV : +25 % de dégâts du plat et l'effet grandit (up).
+const FUSION_MAX = 2, FUSION_WAVE = 20, FUSION_LV = 5;
 const FUSIONS = {
-  tomate:    { n: tr('Sauce arrabbiata', 'Arrabbiata Sauce'), i: 'piment', d: tr('Tu laisses une traînée de sauce pimentée : les monstres qui marchent dedans brûlent', 'You leave a trail of spicy sauce: monsters walking in it burn') },
-  pizza:     { n: 'Calzone', i: 'baguette', d: tr('Tes pizzas avalent les crachats : rien ne traverse la couronne', 'Your pizzas swallow spit: nothing gets through the ring') },
-  piment:    { n: tr('Chili con carne', 'Chili con Carne'), i: 'soupe', d: tr('Sang chaud : chaque coup reçu fait tout sauter autour de toi, et tu fonces', 'Hot-blooded: every hit you take blows up everything around you, and you speed off') },
-  spaghetti: { n: tr('Bolognaise', 'Bolognese'), i: 'tomate', d: tr('Les nouilles ligotent les monstres : ils restent plantés sur place', 'Noodles tie monsters up: they stay stuck in place') },
-  soupe:     { n: 'Minestrone', i: 'spaghetti', d: tr('Chaque monstre rassasié par la soupe te soigne', 'Every monster fed by the soup heals you') },
-  baguette:  { n: 'Fougasse', i: 'pizza', d: tr('Les baguettes balaient tout : elles repoussent les monstres loin de toi', 'Baguettes sweep everything: they push monsters away from you') },
+  tomate: { n: tr('Sauce arrabbiata', 'Arrabbiata Sauce'), i: 'piment', up: tr('éclaboussures plus larges', 'wider splashes'),
+    d: tr("Une traînée de sauce qui brûle, et chaque tomate éclate : les monstres qu'elle rassasie éclatent à leur tour, en chaîne.", 'A trail of burning sauce, and every tomato bursts: the monsters it fills up burst in turn, in a chain.'),
+    c: tr('Mais tes PV max sont divisés par 2.', 'But your max HP is halved.'), x: G => { G.s.maxhp *= .5; G.p.hp = Math.min(G.p.hp, G.s.maxhp); } },
+  pizza: { n: 'Calzone', i: 'baguette', up: tr('couronne plus large', 'wider ring'),
+    d: tr('Une 2e couronne de pizzas, plus large, en sens inverse, et plus aucun crachat ne traverse.', 'A 2nd, wider ring of pizzas spinning the other way, and no spit gets through.'),
+    c: tr('Mais tu marches 30 % moins vite.', 'But you walk 30% slower.'), x: G => { G.s.speed *= .7; } },
+  piment: { n: tr('Chili con carne', 'Chili con Carne'), i: 'soupe', up: tr('explosions plus larges', 'wider blasts'),
+    d: tr("Les piments pleuvent sur tout l'écran, 2× plus nombreux, et chaque coup reçu fait tout sauter autour de toi.", 'Chili peppers rain over the whole screen, twice as many, and every hit you take blows up everything around you.'),
+    c: tr('Mais leurs explosions te brûlent aussi, fort.', 'But their blasts burn you too, badly.') },
+  spaghetti: { n: tr('Bolognaise', 'Bolognese'), i: 'tomate', up: tr('plus de rebonds, ligotés plus longtemps', 'more bounces, tied up longer'),
+    d: tr("Les nouilles rebondissent bien plus loin et ligotent les monstres sur place. Au niveau 5, elles traversent tout l'écran.", 'Noodles bounce much further and tie monsters up on the spot. At level 5 they sweep the whole screen.'),
+    c: tr('Mais la sauce les rend coriaces : monstres 2× plus résistants.', 'But the sauce makes them tough: monsters have twice the HP.') },
+  soupe: { n: 'Minestrone', i: 'spaghetti', up: tr("la soupe s'étend", 'the soup spreads'),
+    d: tr("La soupe déborde et chaque monstre qu'elle rassasie te soigne. Au niveau 5, elle couvre tout l'écran.", 'The soup overflows and every monster it fills up heals you. At level 5 it covers the whole screen.'),
+    c: tr('Mais tu ne lances plus aucune tomate.', 'But you no longer throw any tomatoes.') },
+  baguette: { n: 'Fougasse', i: 'pizza', up: tr('repoussent plus loin', 'push further'),
+    d: tr('2× plus de baguettes, 2× plus grosses, qui repoussent les monstres loin de toi.', 'Twice as many baguettes, twice as big, pushing monsters away from you.'),
+    c: tr('Mais elle coûte cher : −50 % de pourboires.', "But it's pricey: −50% tips."), x: G => { G.s.gain *= .5; } },
 };
-const fusable = G => Object.keys(G.f).length >= FUSION_MAX ? [] : Object.keys(FUSIONS).filter(k => G.w[k] >= SIGNATURE && G.w[FUSIONS[k].i] && !G.f[k]);
+const fl = (G, k) => G.f[k] || 0; // niveau de la recette secrète (0 : pas prise)
+const fx = (G, k) => G.f[k] ? 1 + .25 * (G.f[k] - 1) : 1; // dégâts du plat selon ce niveau
+const fusable = G => G.wave < FUSION_WAVE || Object.keys(G.f).length >= FUSION_MAX ? [] : Object.keys(FUSIONS).filter(k => G.w[k] >= SIGNATURE && G.w[FUSIONS[k].i] && !G.f[k]);
 
 // Commandes du service : 3 défis gardés d'une partie à l'autre jusqu'à être réussis (en une seule partie).
 // v : objectifs possibles, du plus facile au plus dur ; récompense = 2 points par cran de difficulté
@@ -117,7 +126,7 @@ function settle(T, G) {
   T.pts = (T.pts || 0) + won;
   T.ord = (T.ord || []).filter(o => !done.some(d => id(d) === id(o)));
   orders(T);
-  T.fu = Object.assign(T.fu || {}, G.f);
+  T.fu = T.fu || {}; for (const k in G.f) T.fu[k] = Math.max(T.fu[k] || 0, G.f[k]);
   T.lv = T.lv || {}; for (const k in G.w) T.lv[k] = Math.max(T.lv[k] || 0, G.w[k]);
   return { won, done };
 }
@@ -151,11 +160,14 @@ const palier = L => Math.floor(L / SIGNATURE);
 const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 * Math.pow(1.25, palier(L) - 1) : 1);
 const pizzaCount = G => Math.min(1 + Math.ceil(G.w.pizza / 2) + G.s.qty, 12);
 const pizzaR = G => 78 + 22 * G.s.area;
-const sg = (G, k) => G.w[k] >= SIGNATURE; // recette signature prise (avec sa contrepartie)
-const soupR = G => sg(G, 'soupe') ? Math.hypot(G.vw, G.vh) / 2 : Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area); // grande marmite : tout l'écran
+const soupR = G => { // minestrone : déborde, puis tout l'écran au niveau max
+  const b = Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area), L = fl(G, 'soupe');
+  return L ? b * 1.4 + (Math.hypot(G.vw, G.vh) / 2 - b * 1.4) * (L - 1) / (FUSION_LV - 1) : b;
+};
+const ring2 = G => pizzaR(G) * (1.7 + .1 * fl(G, 'pizza')); // calzone : 2e couronne
 function pizzas(G) {
   const n = pizzaCount(G), R = pizzaR(G), out = [];
-  for (const [r, a0] of sg(G, 'pizza') ? [[R, G.ang], [R * 1.8, -G.ang * .8]] : [[R, G.ang]]) // quatre fromages : 2e couronne, en sens inverse
+  for (const [r, a0] of G.f.pizza ? [[R, G.ang], [ring2(G), -G.ang * .8]] : [[R, G.ang]]) // calzone : 2e couronne, en sens inverse
     for (let i = 0; i < n; i++) {
       const a = a0 + i / n * Math.PI * 2;
       out.push({ x: G.p.x + Math.cos(a) * r, y: G.p.y + Math.sin(a) * r, a });
@@ -169,7 +181,7 @@ function spawn(G, k, x, y) {
     [x, y] = Math.random() < hh / (hw + hh) ? [s * hw, u * hh] : [u * hw, s * hh];
     x += G.p.x; y += G.p.y;
   }
-  const K = KINDS[k], hp = K.hp * hpMul(G.wave);
+  const K = KINDS[k], hp = K.hp * hpMul(G.wave) * (G.f.spaghetti ? 2 : 1); // bolognaise : monstres coriaces
   G.e.push({ id: G.id++, k, x, y, hp, mhp: hp, r: K.r, fl: 0, ph: 0, slow: 0, cd: rnd(3, 1), st: 0, dx: 0, dy: 0, dir: 1 });
 }
 
@@ -189,7 +201,7 @@ function hit(G, e, base, src, raw) {
   e.dead = true; G.kills++; G.kk[e.k] = (G.kk[e.k] || 0) + 1; G.kw[src] = (G.kw[src] || 0) + 1;
   G.ev.push({ t: 'kill', x: e.x, y: e.y, k: e.k, r: e.r });
   coin(G, e.x, e.y, KINDS[e.k].xp);
-  if (src === 'tomate' && sg(G, 'tomate')) splash(G, e.x, e.y, .09); // coulis royal : il éclate à son tour -> réaction en chaîne
+  if (src === 'tomate' && G.f.tomate) splash(G, e.x, e.y, .09); // sauce arrabbiata : il éclate à son tour -> réaction en chaîne
   if (src === 'soupe' && G.f.soupe) G.p.hp = Math.min(G.s.maxhp, G.p.hp + G.s.maxhp * .006); // minestrone
   if (G.ft <= 0 && (G.fev += 1 / feverNeed(G.wave)) >= 1) { G.fev = 0; G.ft = FEVER; G.fx++; G.ev.push({ t: 'fever' }); }
   if (e.k === 'gros') G.bl.push({ x: e.x, y: e.y, r: 95, d: 14 * hpMul(G.wave), t: .14 }); // trop mangé : il explose
@@ -199,8 +211,8 @@ function hit(G, e, base, src, raw) {
   else if (Math.random() < .002 * AIM(G.s.luck)) G.items.push({ k: 'aimant', x: e.x, y: e.y });
 }
 
-// Coulis royal : éclaboussure de tomate, rayon selon les portions ; passe par les explosions (léger retard, allume le gaz)
-const splash = (G, x, y, t) => G.bl.push({ x, y, r: 45 * G.s.area, d: 5 * lvDmg(G.w.tomate), t, s: 'tomate' });
+// Sauce arrabbiata : éclaboussure de tomate, rayon selon les portions et le niveau ; passe par les explosions (léger retard, allume le gaz)
+const splash = (G, x, y, t) => G.bl.push({ x, y, r: 45 * G.s.area * (.85 + .15 * fl(G, 'tomate')), d: 5 * lvDmg(G.w.tomate) * fx(G, 'tomate'), t, s: 'tomate' });
 
 function coin(G, x, y, v) {
   // au-delà du plafond, on grossit une pièce existante : aucun pourboire n'est perdu
@@ -211,7 +223,7 @@ function coin(G, x, y, v) {
 function hurt(G, d) {
   if (G.p.inv > 0) return;
   d *= 1 - G.s.armor; G.p.hp -= d; G.p.inv = .55;
-  if (G.f.piment) { G.rush = 2; G.bl.push({ x: G.p.x, y: G.p.y, r: 160 * G.s.area, d: 40 * lvDmg(G.w.piment), t: 0, s: 'piment', big: 1 }); } // chili : sang chaud
+  if (G.f.piment) { G.rush = 2; G.bl.push({ x: G.p.x, y: G.p.y, r: 160 * G.s.area * (.9 + .1 * G.f.piment), d: 40 * lvDmg(G.w.piment) * fx(G, 'piment'), t: 0, s: 'piment', big: 1 }); } // chili : sang chaud
   G.ev.push({ t: 'hurt', d });
   if (G.p.hp <= 0) { G.p.hp = 0; G.over = true; G.ev.push({ t: 'over' }); }
 }
@@ -224,7 +236,7 @@ function sauce(G, dt) {
   G.tr = G.tr.filter(q => q.l > 0);
   if ((G.trD -= dt) > 0) return;
   G.trD = .3; // ponytail: monstres × points de traînée (300 × 25), grille si ça rame
-  for (const e of G.e) if (G.tr.some(q => Math.abs(q.x - e.x) < r + e.r && Math.abs(q.y - e.y) < r + e.r)) hit(G, e, 12 * lvDmg(G.w.tomate), 'tomate');
+  for (const e of G.e) if (G.tr.some(q => Math.abs(q.x - e.x) < r + e.r && Math.abs(q.y - e.y) < r + e.r)) hit(G, e, 12 * lvDmg(G.w.tomate) * fx(G, 'tomate'), 'tomate');
 }
 
 function nearest(G, x, y, max, skip) {
@@ -249,39 +261,39 @@ function fire(G, dt) {
   const target = nearest(G, p.x, p.y, RANGE);
   if (target) {
     const a0 = Math.atan2(target.y - p.y, target.x - p.x);
-    if (ready('tomate', sg(G, 'soupe') ? 1.1 : .55)) { // grande marmite : tomates 2× plus lentes
+    if (!G.f.soupe && ready('tomate', .55)) { // minestrone : plus aucune tomate
       const L = w.tomate, n = Math.min(1 + Math.floor(L / 2) + s.qty, 16), gap = Math.min(.16, 1.8 / n);
       for (let i = 0; i < n; i++) {
         const a = a0 + (i - (n - 1) / 2) * gap;
-        G.b.push({ k: 'tomate', x: p.x, y: p.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, l: 1.1, r: 9 * s.area, d: 10 * lvDmg(L), pc: Math.floor(L / 4), h: [] });
+        G.b.push({ k: 'tomate', x: p.x, y: p.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, l: 1.1, r: 9 * s.area, d: 10 * lvDmg(L) * fx(G, 'tomate'), pc: Math.floor(L / 4), h: [] });
       }
       G.ev.push({ t: 'shot' });
     }
     if (ready('baguette', 1.9)) {
-      const L = w.baguette, v = sg(G, 'baguette') ? 2 : 1, n = Math.min(1 + Math.floor(L / 3) + s.qty, 10) * v;
+      const L = w.baguette, v = G.f.baguette ? 2 : 1, n = Math.min(1 + Math.floor(L / 3) + s.qty, 10) * v;
       for (let i = 0; i < n; i++) {
         const a = a0 + i / n * Math.PI * 2;
-        G.b.push({ k: 'baguette', x: p.x, y: p.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, l: 2.2, r: 20 * s.area * v, d: 17 * lvDmg(L), pc: 1e9, h: [] });
+        G.b.push({ k: 'baguette', x: p.x, y: p.y, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, l: 2.2, r: 20 * s.area * v, d: 17 * lvDmg(L) * fx(G, 'baguette'), pc: 1e9, h: [] });
       }
     }
     if (ready('piment', 2.1)) {
-      const L = w.piment, v = sg(G, 'piment'), n = Math.min(1 + Math.floor(L / 3) + s.qty, 10) * (v ? 2 : 1);
+      const L = w.piment, v = G.f.piment, n = Math.min(1 + Math.floor(L / 3) + s.qty, 10) * (v ? 2 : 1);
       const near = G.e.filter(e => !e.dead && (v ? Math.abs(e.x - p.x) < G.vw / 2 && Math.abs(e.y - p.y) < G.vh / 2 : Math.hypot(e.x - p.x, e.y - p.y) < RANGE)); // volcan : tout l'écran
       for (let i = 0; i < n; i++) {
         const e = near[Math.floor(rnd(near.length))];
-        if (e) G.bombs.push({ x0: p.x, y0: p.y, x: e.x + rnd(25, -25), y: e.y + rnd(25, -25), t: 0, T: .5 + i * .06, r: 68 * s.area, d: 26 * lvDmg(L) });
+        if (e) G.bombs.push({ x0: p.x, y0: p.y, x: e.x + rnd(25, -25), y: e.y + rnd(25, -25), t: 0, T: .5 + i * .06, r: 68 * s.area * (v ? .9 + .1 * v : 1), d: 26 * lvDmg(L) * fx(G, 'piment') });
       }
     }
     if (ready('spaghetti', 1.3)) {
-      const L = w.spaghetti, v = sg(G, 'spaghetti'), strands = Math.min(1 + s.qty, 5), used = [];
+      const L = w.spaghetti, v = G.f.spaghetti, strands = Math.min(1 + s.qty, 5), used = [];
       for (let j = 0; j < strands; j++) {
         const pts = [p.x, p.y]; let x = p.x, y = p.y;
-        for (let i = 0; i < (v ? 60 : Math.min(3 + L, 20)); i++) { // nouille éternelle : de monstre en monstre sur tout l'écran
-          const e = nearest(G, x, y, i ? (v ? 400 : 150) * s.area : RANGE, used);
+        for (let i = 0; i < (v ? 12 * v : Math.min(3 + L, 20)); i++) { // bolognaise : de plus en plus de rebonds, tout l'écran au niveau 5
+          const e = nearest(G, x, y, i ? (v ? 200 + 50 * v : 150) * s.area : RANGE, used);
           if (!e) break;
           used.push(e.id); x = e.x; y = e.y; pts.push(x, y);
-          hit(G, e, 13 * lvDmg(L), 'spaghetti');
-          if (G.f.spaghetti) e.tie = e.k === 'boss' ? .3 : 1; // bolognaise
+          hit(G, e, 13 * lvDmg(L) * fx(G, 'spaghetti'), 'spaghetti');
+          if (v) e.tie = (e.k === 'boss' ? .3 : 1) * (.5 + .1 * v); // bolognaise : ligoté, plus longtemps à chaque niveau
         }
         if (pts.length > 2) G.ev.push({ t: 'chain', pts });
       }
@@ -291,14 +303,14 @@ function fire(G, dt) {
     const R = soupR(G);
     for (const e of G.e) {
       if (Math.hypot(e.x - p.x, e.y - p.y) >= R + e.r) continue;
-      e.slow = .6; hit(G, e, 3.5 * lvDmg(w.soupe), 'soupe');
+      e.slow = .6; hit(G, e, 3.5 * lvDmg(w.soupe) * fx(G, 'soupe'), 'soupe');
     }
   }
   if (w.pizza) {
     G.ang += dt * 2.6 * Math.min(rate, 2.5);
     const r = 17 * s.area, every = .4 / rate;
     for (const o of pizzas(G)) for (const e of G.e)
-      if (e.ph <= G.t && Math.hypot(e.x - o.x, e.y - o.y) < r + e.r) { e.ph = G.t + every; hit(G, e, 9 * lvDmg(w.pizza), 'pizza'); }
+      if (e.ph <= G.t && Math.hypot(e.x - o.x, e.y - o.y) < r + e.r) { e.ph = G.t + every; hit(G, e, 9 * lvDmg(w.pizza) * fx(G, 'pizza'), 'pizza'); }
   }
 }
 
@@ -386,7 +398,7 @@ function step(G, dt, ix, iy) {
     if (boss) for (let i = 0; i < 1 + Math.floor(G.wave / 15); i++) spawn(G, 'boss');
     G.ev.push({ t: 'wave', n: G.wave, boss, horde: HORDE(G.wave) });
   }
-  G.sp += dt * (1.3 + G.wave * .6) * (HORDE(G.wave) ? HORDE_X : 1) * (sg(G, 'spaghetti') ? 1.3 : 1); // nouille éternelle : l'odeur attire du monde
+  G.sp += dt * (1.3 + G.wave * .6) * (HORDE(G.wave) ? HORDE_X : 1);
   while (G.sp >= 1) {
     G.sp--;
     if (G.e.length >= MAX_E) continue;
@@ -413,21 +425,21 @@ function step(G, dt, ix, iy) {
       if (b.l <= 0) break;
       if (e.dead || Math.abs(e.x - b.x) > e.r + b.r || Math.hypot(e.x - b.x, e.y - b.y) > e.r + b.r || b.h.includes(e.id)) continue;
       b.h.push(e.id); hit(G, e, b.d, b.k);
-      if (b.k === 'tomate' && sg(G, 'tomate')) splash(G, e.x, e.y, 0);
-      if (b.k === 'baguette' && G.f.baguette && e.k !== 'boss') { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; e.x += dx / d * 80; e.y += dy / d * 80; } // fougasse
+      if (b.k === 'tomate' && G.f.tomate) splash(G, e.x, e.y, 0);
+      if (b.k === 'baguette' && G.f.baguette && e.k !== 'boss') { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1, k = 55 + 25 * G.f.baguette; e.x += dx / d * k; e.y += dy / d * k; } // fougasse
       if (b.pc-- <= 0) b.l = 0;
     }
   }
   for (const b of G.bombs) if ((b.t += dt) >= b.T) {
     G.ev.push({ t: 'boom', x: b.x, y: b.y, r: b.r });
     for (const e of G.e) if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) hit(G, e, b.d, 'piment');
-    if (sg(G, 'piment') && Math.hypot(p.x - b.x, p.y - b.y) < b.r + 13) hurt(G, s.maxhp * .08); // volcan : ça brûle aussi le chef
+    if (G.f.piment && Math.hypot(p.x - b.x, p.y - b.y) < b.r + 13) hurt(G, s.maxhp * .12); // chili con carne : ça brûle aussi le chef
   }
   const wall = G.f.pizza && pizzaR(G); // calzone : la couronne de pizzas arrête tous les crachats
   for (const q of G.spit) {
     q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt;
     const qd = Math.hypot(q.x - p.x, q.y - p.y);
-    if (wall && (Math.abs(qd - wall) < 14 || (sg(G, 'pizza') && Math.abs(qd - wall * 1.8) < 14))) { q.l = 0; G.ev.push({ t: 'block', x: q.x, y: q.y }); continue; }
+    if (wall && (Math.abs(qd - wall) < 14 || Math.abs(qd - ring2(G)) < 14)) { q.l = 0; G.ev.push({ t: 'block', x: q.x, y: q.y }); continue; }
     if (Math.hypot(q.x - p.x, q.y - p.y) < 21) { q.l = 0; hurt(G, q.d); }
   }
   for (const i of G.items) if (Math.hypot(i.x - p.x, i.y - p.y) < 38) {
@@ -461,8 +473,18 @@ function rollRarity(wave, min, luck = 0) {
   return Math.max(min, w.findIndex(q => (x -= q) < 0));
 }
 function drawCards(G) {
-  const min = G.picks[0], out = fusable(G).slice(0, 2).map(k => ({ k, r: 3, fu: 1, n: FUSIONS[k].n, d: FUSIONS[k].d }));
+  const min = G.picks[0], out = [], fz = fusable(G);
+  if (fz.length && Math.random() < .5) { // une recette secrète au plus par tirage, au hasard : refuser ne bloque pas les cartes
+    const k = fz[Math.floor(rnd(fz.length))];
+    out.push({ k, r: 3, fu: 1, lv: 1, n: FUSIONS[k].n, d: FUSIONS[k].d, c: FUSIONS[k].c });
+  }
   while (out.length < 3) {
+    const ups = Object.keys(G.f).filter(k => G.f[k] < FUSION_LV && !out.some(c => c.k === k)); // amélioration d'une recette secrète
+    if (ups.length && Math.random() < .15) {
+      const k = ups[Math.floor(rnd(ups.length))], L = G.f[k] + 1;
+      out.push({ k, r: 3, fu: 1, up: 1, lv: L, n: FUSIONS[k].n, d: tr(`Niveau ${L - 1} → ${L} : +25 % de dégâts, ${FUSIONS[k].up}.`, `Level ${L - 1} → ${L}: +25% damage, ${FUSIONS[k].up}.`) });
+      continue;
+    }
     const r = rollRarity(G.wave, min, G.s.luck), ws = Object.keys(WEAPONS);
     const ss = Object.keys(STATS).filter(k => r >= (STATS[k].min || 0) && !(G.s[k] >= STATS[k].max));
     const isW = Math.random() < .5, pool = isW ? ws : ss, k = pool[Math.floor(rnd(pool.length))];
@@ -470,7 +492,7 @@ function drawCards(G) {
     if (isW) {
       const from = G.w[k] || 0, to = from + RAR[r].lv, sig = from < SIGNATURE && to >= SIGNATURE;
       out.push({ k, r, w: 1, to, sig, n: to >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n,
-        c: sig ? WEAPONS[k].sc : '', d: sig ? tr('Dégâts ×2. ', 'Damage ×2. ') + WEAPONS[k].sb : palier(to) > palier(from) ? tr(`Palier ${palier(to)} : dégâts +25 %`, `Tier ${palier(to)}: +25% damage`) : from ? tr(`Niveau ${from} → ${to}`, `Level ${from} → ${to}`) : tr('Nouveau. ', 'New. ') + WEAPONS[k].d });
+        d: sig ? tr('Recette signature : dégâts doublés', 'Signature recipe: double damage') : palier(to) > palier(from) ? tr(`Palier ${palier(to)} : dégâts +25 %`, `Tier ${palier(to)}: +25% damage`) : from ? tr(`Niveau ${from} → ${to}`, `Level ${from} → ${to}`) : tr('Nouveau. ', 'New. ') + WEAPONS[k].d });
     } else {
       const v = k === 'qty' ? r - 1 : STATS[k].v * RAR[r].m;
       out.push({ k, r, w: 0, v, n: STATS[k].n, d: STATS[k].t(v) });
@@ -479,8 +501,8 @@ function drawCards(G) {
   return out;
 }
 function choose(G, c) {
-  if (c.fu) { G.f[c.k] = 1; G.ev.push({ t: 'fusion', k: c.k }); }
-  else if (c.w) { G.w[c.k] = c.to; if (c.sig && WEAPONS[c.k].x) WEAPONS[c.k].x(G); } // contrepartie de la recette signature
+  if (c.fu) { if (!G.f[c.k] && FUSIONS[c.k].x) FUSIONS[c.k].x(G); G.f[c.k] = c.lv || 1; G.ev.push({ t: 'fusion', k: c.k, lv: G.f[c.k] }); } // contrepartie payée à la découverte
+  else if (c.w) G.w[c.k] = c.to;
   else {
     G.s[c.k] = Math.min(G.s[c.k] + c.v, STATS[c.k].max || Infinity);
     if (c.k === 'maxhp') G.p.hp += c.v;
@@ -494,7 +516,7 @@ function bot(G) {
   const p = G.p, rep = (o, r, f) => { const dx = p.x - o.x, dy = p.y - o.y, d = Math.max(Math.hypot(dx, dy) - r, 4); if (d < 190) { x += dx / d * f / d; y += dy / d * f / d; } };
   for (const e of G.e) rep(e, e.r, e.k === 'boss' ? 5 : 1);
   for (const q of G.spit) rep(q, 8, 1);
-  if (sg(G, 'piment')) for (const b of G.bombs) if (b.T - b.t < .35) rep(b, b.r, 2); // volcan : s'écarte des piments qui vont tomber
+  if (G.f.piment) for (const b of G.bombs) if (b.T - b.t < .35) rep(b, b.r, 2); // volcan : s'écarte des piments qui vont tomber
   let c = null, bd = 300;
   for (const o of G.coins) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; c = o; } }
   if (c) { x += (c.x - p.x) / bd * .022; y += (c.y - p.y) / bd * .022; }
@@ -502,4 +524,4 @@ function bot(G) {
   return m > .004 ? [x / m, y / m] : [0, 0];
 }
 
-if (typeof module !== 'undefined') module.exports = { newGame, step, drawCards, choose, bot, hpMul, MAX_E, MAX_COINS, EN, tr, WEAPONS, STATS, TALENTS, learn, rollRarity, FUSIONS, FUSION_MAX, ORDERS, orders, orderText, orderProg, settle, revive, SIGNATURE };
+if (typeof module !== 'undefined') module.exports = { newGame, step, drawCards, choose, bot, hpMul, MAX_E, MAX_COINS, EN, tr, WEAPONS, STATS, TALENTS, learn, rollRarity, FUSIONS, FUSION_MAX, FUSION_WAVE, FUSION_LV, ORDERS, orders, orderText, orderProg, settle, revive, SIGNATURE };

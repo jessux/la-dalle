@@ -408,7 +408,7 @@ const R3 = (() => {
     if (dt && fever) for (let i = 0; i < 2; i++) emit('fire', px + rd(.35, -.35), rd(1.4, .1), pz + rd(.3, -.3), 0, rd(2.5, 1), 0, .4, .75, .2, FIRE, .5);
     if (dt && p.mv > .5 && Math.random() < .25) emit('smoke', px, .1, pz, rd(.5, -.5), .4, rd(.5, -.5), .5, .25, .7, STEAM, .12);
     soup.visible = !!G.w.soupe;
-    if (G.w.soupe) { const r = soupR(G) * U * (1 + Math.sin(time * 3) * .015); add('ring', px, .05, pz, r, 0, 0, 0, .8, .35, .06); soup.position.set(px, .03, pz); soup.scale.set(r, 1, r); soup.material.opacity = G.w.soupe >= SIGNATURE ? .32 : .6; soup.material.bumpMap.offset.set(time * .06, time * .04); soup.material.emissive.set(G.w.soupe >= SIGNATURE ? '#7a2400' : '#2a0c00'); if (dt && Math.random() < .3) { const a = rd(TAU), d = Math.sqrt(Math.random()) * r; emit('smoke', px + Math.cos(a) * d, .1, pz + Math.sin(a) * d, 0, 1.1, 0, 1, .3, 1, STEAM, .13); } }
+    if (G.w.soupe) { const r = soupR(G) * U * (1 + Math.sin(time * 3) * .015); add('ring', px, .05, pz, r, 0, 0, 0, .8, .35, .06); soup.position.set(px, .03, pz); soup.scale.set(r, 1, r); soup.material.opacity = G.f.soupe ? .62 - .06 * G.f.soupe : .6; soup.material.bumpMap.offset.set(time * .06, time * .04); soup.material.emissive.set(G.w.soupe >= SIGNATURE ? '#7a2400' : '#2a0c00'); if (dt && Math.random() < .3) { const a = rd(TAU), d = Math.sqrt(Math.random()) * r; emit('smoke', px + Math.cos(a) * d, .1, pz + Math.sin(a) * d, 0, 1.1, 0, 1, .3, 1, STEAM, .13); } }
 
     for (const l of lights) { l.u *= Math.exp(-dt * 9); l.intensity = l.u < .5 ? 0 : l.u; }
     stepParticles(dt);
