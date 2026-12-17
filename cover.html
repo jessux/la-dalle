@@ -29,8 +29,14 @@ h1 span{display:block;font-size:.55em;color:#fff5dc}
   const cv = document.getElementById('w'), CH = H * 1.3; cv.style.height = CH + 'px'; // le chef à 65 % de la hauteur, sous le titre
   R3.init(cv);
   const G = Object.assign(newGame(), R3.size(W, CH, 1, m / 380), { wave: 14 });
-  G.w = { tomate: 7, pizza: 7, baguette: 4, spaghetti: 6, piment: 5 };
-  G.f = { pizza: 2, tomate: 2 }; // recettes secrètes : 2e couronne de pizzas, tomates qui éclatent
+  // Les recettes secrètes au niveau 5, deux par deux (comme en partie) : la couverture montre la première paire
+  const SETS = [
+    { w: { tomate: 9, pizza: 9, piment: 5, baguette: 4 }, f: { pizza: 5, tomate: 5 } },       // calzone + sauce arrabbiata
+    { w: { soupe: 9, spaghetti: 9, tomate: 6, pizza: 4 }, f: { soupe: 5, spaghetti: 5 } },    // minestrone + bolognaise
+    { w: { piment: 9, baguette: 9, soupe: 5, pizza: 4 }, f: { piment: 5, baguette: 5 } },     // chili con carne + fougasse
+  ];
+  const use = i => { G.w = { ...SETS[i].w }; G.f = { ...SETS[i].f }; };
+  use(0);
   const KS = ['gob', 'gob', 'vif', 'gros', 'crache', 'gelee', 'mini'];
   for (let i = 0; i < 110; i++) { const a = Math.random() * 7, d = 250 + Math.random() ** .7 * Math.max(G.vw, G.vh) * .6; spawn(G, KS[i % 7], Math.cos(a) * d, Math.sin(a) * d * .8); }
   spawn(G, 'boss', G.vw * .3, G.vh * (W > H ? .06 : -.02));
@@ -43,10 +49,12 @@ h1 span{display:block;font-size:.55em;color:#fff5dc}
   };
   for (let i = 0; i < 46; i++) tick(i, i > 14, true);
   // Vidéo (?video=N images à 30/s, capturée par crazygames/video.mjs) : la couverture fixe, puis le titre s'efface
-  // et la partie continue ; le titre revient à la fin pour boucler sur la couverture
+  // et la partie continue en trois temps, une paire de recettes secrètes chacun (le changement sur un coup de feu) ;
+  // le titre revient à la fin pour boucler sur la couverture
   const N = +q.get('video'), h1 = document.querySelector('h1'); let f = 0;
   window.next = () => {
-    if (++f === N >> 1) fever(); // un coup de feu au milieu
+    const seg = Math.floor((++f - 13) / ((N - 13) / 3)); // 0, 1, 2
+    if (f > 13 && seg > 0 && seg < 3 && Math.floor((f - 14) / ((N - 13) / 3)) < seg) { use(seg); fever(); }
     if (f === 13) G.wave = 24; // monstres plus coriaces (aucun numéro de vague à l'écran) : la horde ne fond pas
     if (f > 12) { while (G.e.length < 120) spawn(G, KS[G.id % 7]); tick(0, true, false); }
     h1.style.opacity = Math.max(0, 1 - (f - 12) / 18, (f - (N - 20)) / 18);
