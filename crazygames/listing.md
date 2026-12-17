@@ -1,6 +1,8 @@
 # La Dalle - CrazyGames listing
 
-Covers: `cover-1920x1080.jpg` (landscape 16:9), `cover-800x1200.jpg` (portrait 2:3), `cover-800x800.jpg` (square). Made from `../cover.html`.
+Covers: `cover-1920x1080.jpg` (landscape 16:9), `cover-800x1200.jpg` (portrait 2:3), `cover-800x800.jpg` (square).
+Preview videos (18 s, no sound, they open on the cover): `video-1920x1080.mp4` (landscape) and `video-1080x1620.mp4` (portrait).
+All made by `node video.mjs` from `../cover.html` (videos are not in git: run it to rebuild them).
 
 ## Title
 

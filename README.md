@@ -62,7 +62,7 @@ Du HTML, du JavaScript et [three.js](https://threejs.org/), sans aucune étape d
 | `sim.test.js` | Un bot joue des parties complètes, vérifie les règles et l'équilibrage |
 | `android/` | Appli Android : une WebView qui se met à jour toute seule |
 | `crazygames.sh` | Fabrique le zip pour CrazyGames (la version web + leur SDK : pub récompensée, sauvegarde liée au compte) |
-| `cover.html`, `crazygames/` | Couvertures CrazyGames (la vraie scène 3D + le titre) et fiche du jeu en anglais (description, commandes, tags) |
+| `cover.html`, `crazygames/` | Couvertures et vidéos de présentation CrazyGames (la vraie scène 3D + le titre, `node crazygames/video.mjs`) et fiche du jeu en anglais |
 
 ```sh
 # Jouer en local : ouvrir index.html dans un navigateur

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>La Dalle - couverture</title>
-<!-- Couvertures CrazyGames : la vraie scène 3D figée + le titre. Capture, page servie en local : chrome --headless=new --hide-scrollbars --window-size=1920,1080 --screenshot=cover.png http://localhost:8123/cover.html (puis 800,1200 et 800,800) -->
+<!-- Couvertures et vidéos CrazyGames : la vraie scène 3D + le titre. Capturées par crazygames/video.mjs -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0d10}
@@ -30,15 +30,26 @@ h1 span{display:block;font-size:.55em;color:#fff5dc}
   R3.init(cv);
   const G = Object.assign(newGame(), R3.size(W, CH, 1, m / 380), { wave: 14 });
   G.w = { tomate: 7, pizza: 7, baguette: 4, spaghetti: 6, piment: 5 };
-  for (let i = 0; i < 110; i++) { const a = Math.random() * 7, d = 250 + Math.random() ** .7 * Math.max(G.vw, G.vh) * .6; spawn(G, ['gob', 'gob', 'vif', 'gros', 'crache', 'gelee', 'mini'][i % 7], Math.cos(a) * d, Math.sin(a) * d * .8); }
+  const KS = ['gob', 'gob', 'vif', 'gros', 'crache', 'gelee', 'mini'];
+  for (let i = 0; i < 110; i++) { const a = Math.random() * 7, d = 250 + Math.random() ** .7 * Math.max(G.vw, G.vh) * .6; spawn(G, KS[i % 7], Math.cos(a) * d, Math.sin(a) * d * .8); }
   spawn(G, 'boss', G.vw * .3, G.vh * (W > H ? .06 : -.02));
-  const N = 46, dt = 1 / 30;
-  for (let i = 0; i < N; i++) {
-    step(G, dt, ...bot(G)); G.p.hp = G.s.maxhp; G.picks = [];
-    if (i === N - 22) { G.ft = FEVER; G.ev.push({ t: 'fever' }); }
-    if (i > 14) { G.ev.forEach(R3.event); R3.draw(G, dt, dt, true); }
+  const dt = 1 / 30, fever = () => { G.ft = FEVER; G.ev.push({ t: 'fever' }); };
+  const tick = (i, draw, calm) => { // chef intouchable, pas de pause de niveau ; raw 1/60 : le rendu garde sa qualité maximale
+    G.p.inv = 1; step(G, dt, ...bot(G)); G.picks = [];
+    if (i === 24) fever();
+    if (draw) { G.ev.forEach(R3.event); R3.draw(G, dt, 1 / 60, calm); }
     G.ev.length = 0;
-  }
+  };
+  for (let i = 0; i < 46; i++) tick(i, i > 14, true);
+  // Vidéo (?video=N images à 30/s, capturée par crazygames/video.mjs) : la couverture fixe, puis le titre s'efface
+  // et la partie continue ; le titre revient à la fin pour boucler sur la couverture
+  const N = +q.get('video'), h1 = document.querySelector('h1'); let f = 0;
+  window.next = () => {
+    if (++f === N >> 1) fever(); // un coup de feu au milieu
+    if (f === 13) G.wave = 24; // monstres plus coriaces (aucun numéro de vague à l'écran) : la horde ne fond pas
+    if (f > 12) { while (G.e.length < 120) spawn(G, KS[G.id % 7]); tick(0, true, false); }
+    h1.style.opacity = Math.max(0, 1 - (f - 12) / 18, (f - (N - 20)) / 18);
+  };
   await document.fonts.ready; document.title = 'ok';
 })();
 </script>
