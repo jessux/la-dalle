@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Dalle - couverture</title>
+<!-- Couvertures CrazyGames : la vraie scène 3D figée + le titre. Capture, page servie en local : chrome --headless=new --hide-scrollbars --window-size=1920,1080 --screenshot=cover.png http://localhost:8123/cover.html (puis 800,1200 et 800,800) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d10}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#vg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 60%,#0000 35%,#000a 100%)}
+h1{position:fixed;left:0;right:0;top:var(--top);margin:0;text-align:center;font:400 var(--fs)/.82 "Lilita One",sans-serif;color:#ffd04a;
+  -webkit-text-stroke:calc(var(--fs)*.07) #3a1d16;paint-order:stroke fill;transform:rotate(-4deg);
+  text-shadow:0 calc(var(--fs)*.06) 0 #e23d28,0 calc(var(--fs)*.06) calc(var(--fs)*.25) #000c}
+h1 span{display:block;font-size:.55em;color:#fff5dc}
+</style>
+</head>
+<body>
+<canvas id="w"></canvas><div id="vg"></div>
+<h1><span>LA</span>DALLE</h1>
+<script src="three.min.js"></script>
+<script src="sim.js"></script>
+<script src="render3d.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, m = Math.min(W, H);
+  let s = +q.get('seed') || 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; // même image à chaque capture
+  document.body.style.cssText = `--fs:${m * (W > H ? .3 : .34)}px;--top:${H * (W > H ? .05 : .07)}px`;
+  const cv = document.getElementById('w'), CH = H * 1.3; cv.style.height = CH + 'px'; // le chef à 65 % de la hauteur, sous le titre
+  R3.init(cv);
+  const G = Object.assign(newGame(), R3.size(W, CH, 1, m / 380), { wave: 14 });
+  G.w = { tomate: 7, pizza: 7, baguette: 4, spaghetti: 6, piment: 5 };
+  for (let i = 0; i < 110; i++) { const a = Math.random() * 7, d = 250 + Math.random() ** .7 * Math.max(G.vw, G.vh) * .6; spawn(G, ['gob', 'gob', 'vif', 'gros', 'crache', 'gelee', 'mini'][i % 7], Math.cos(a) * d, Math.sin(a) * d * .8); }
+  spawn(G, 'boss', G.vw * .3, G.vh * (W > H ? .06 : -.02));
+  const N = 46, dt = 1 / 30;
+  for (let i = 0; i < N; i++) {
+    step(G, dt, ...bot(G)); G.p.hp = G.s.maxhp; G.picks = [];
+    if (i === N - 22) { G.ft = FEVER; G.ev.push({ t: 'fever' }); }
+    if (i > 14) { G.ev.forEach(R3.event); R3.draw(G, dt, dt, true); }
+    G.ev.length = 0;
+  }
+  await document.fonts.ready; document.title = 'ok';
+})();
+</script>
+</body>
+</html>
