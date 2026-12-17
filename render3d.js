@@ -298,13 +298,13 @@ const R3 = (() => {
 
     for (const k of ['gob', 'vif', 'gros', 'crache', 'gelee', 'mini']) pool(k, 420, geo(k), skinMat); pool('boss', 12, geo('boss'), skinMat); for (const k in inst) inst[k].receiveShadow = true;
     pool('ombre', 420, new T.SphereGeometry(1, 9, 7), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true); // seule géométrie à projeter l'ombre des monstres
-    for (const [k, n] of [['tomate', 260], ['pizza', 26], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
+    for (const [k, n] of [['tomate', 260], ['pizza', 14], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
     pool('nouille', 600); pool('grille', 40);
     const flat = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tx = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     const deco = (k, n, m, o) => { pool(k, n, o && o.g || flat, m); inst[k].renderOrder = 1; inst[k].receiveShadow = !!(o && o.s); };
     deco('burn', 30, new T.MeshBasicMaterial({ map: tx(burn), transparent: true, opacity: .5, depthWrite: false }));
-    deco('splat', 150, new T.MeshStandardMaterial({ map: tx(splat), transparent: true, depthWrite: false, roughness: .3, envMapIntensity: .35, opacity: .85 }), { s: 1 });
-    deco('ring', 120, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending }), { g: new T.RingGeometry(.955, 1, 56).rotateX(-Math.PI / 2) });
+    deco('splat', 190, new T.MeshStandardMaterial({ map: tx(splat), transparent: true, depthWrite: false, roughness: .3, envMapIntensity: .35, opacity: .85 }), { s: 1 });
+    deco('ring', 200, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending }), { g: new T.RingGeometry(.955, 1, 56).rotateX(-Math.PI / 2) });
     deco('charge', 12, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: .45 }));
     soup = new T.Mesh(new T.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#e8560a', transparent: true, opacity: .6, roughness: .32, envMapIntensity: .35, bumpMap: new T.CanvasTexture(canvas(256, (c, n) => { for (let i = 0; i < 90; i++) { const x = i * 97 % n, y = i * 61 % n, r = 12 + i % 22, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#ffffff90'); g.addColorStop(1, '#ffffff00'); c.fillStyle = g; c.fillRect(0, 0, n, n); } })), bumpScale: 1.5, depthWrite: false })); soup.material.bumpMap.wrapS = soup.material.bumpMap.wrapT = T.RepeatWrapping; soup.renderOrder = 2; scene.add(soup);
     particles('smoke', puff); particles('fire', puff, true); particles('spark', dot, true);
@@ -355,6 +355,7 @@ const R3 = (() => {
       const t = .85 + e.id * .37 % .3, fl = e.fl > 0 ? 3.4 : 1, sl = e.slow > 0 ? 1.35 : 1;
       add(e.k, e.x * U + j, hop, e.y * U + j, [s * (1 - w * .05), s * (1 + w * .07), s * (1 - w * .05)], e.st === 2 ? 0 : -.24, a, w * .12, t * fl * sl, t * fl, t * fl * (sl > 1 ? .75 : 1));
       add('ombre', e.x * U, hop + s * .85, e.y * U, [s * .78, s * .8, s * .7], 0, a, 0);
+      if (e.tie > 0) add('ring', e.x * U, .06, e.y * U, e.r * U * 1.35, 0, 0, 0, 1, .75, .25); // ligoté par la bolognaise
       if (e.st === 1) { const l = 290 * U; add('charge', e.x * U + e.dx * l / 2, .03, e.y * U + e.dy * l / 2, [e.r * U * 1.7, 1, l], 0, a, 0, 1, .12, .04); }
     }
     pops = pops.filter(k => { if ((k.l -= dt) <= 0) { burst(k); return false; } const u = 1 - k.l / k.L, s = k.r * U * (1.12 + u * .75), q = 1 + u * 3; add(k.k, k.x * U, u * .3, k.y * U, [s * 1.1, s, s * 1.1], 0, Math.atan2(p.x - k.x, p.y - k.y), 0, q * 1.3, q * .9, q * .6); return true; });
@@ -388,6 +389,7 @@ const R3 = (() => {
       const s = b.s * Math.min(1, b.l * 3); if (b.l > 0) b.c ? add('chunk', b.x, b.y, b.z, s, b.a, b.a * .7, 0, b.c.r * 1.3, b.c.g * 1.3, b.c.b * 1.3) : add('oeil', b.x, b.y, b.z, s, b.a, b.a * .4, 0); return b.l > 0;
     });
     splats = splats.filter(s => { s.l -= dt; const q = s.s * Math.min(1, s.l / 2, (s.L - s.l) * 9 + .3); add('splat', s.x, .012 + s.a * .001, s.z, q, 0, s.a, 0, s.c.r * .6, s.c.g * .6, s.c.b * .6); return s.l > 0; });
+    for (const q of G.tr || []) add('splat', q.x * U, .02, q.y * U, 58 * G.s.area * U * Math.min(1, q.l * 1.5), 0, q.x + q.y, 0, .75, .07, .02); // sauce arrabbiata
     burns = burns.filter(s => { s.l -= dt; add('burn', s.x, .01, s.z, s.s * Math.min(1, s.l / 3) * 1.6, 0, s.a, 0); return s.l > 0; });
     rings = rings.filter(r => { r.l -= dt; const u = 1 - r.l / r.L, k = (1 - u) * 1.3; add('ring', r.x, .1, r.z, r.r * (.2 + u * .9), 0, 0, 0, k, k * .6, k * .25); return r.l > 0; });
     noodles = noodles.filter(n => {

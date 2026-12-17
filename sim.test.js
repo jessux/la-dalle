@@ -56,6 +56,13 @@ assert(med(bots) >= 8 && med(bots) <= 50, 'durée de partie raisonnable'); // bo
   S.choose(G, c); G.picks = [0];
   assert(G.f.tomate && !S.drawCards(G).some(q => q.fu), 'une seule fois');
   S.settle(T, G); assert(T.fu.tomate && T.lv.tomate === 6, 'livre de recettes');
+  G.w = { tomate: 6, piment: 6, pizza: 6, baguette: 6, soupe: 1 }; G.picks = [0];
+  S.choose(G, S.drawCards(G).find(q => q.k === 'pizza' && q.fu)); G.picks = [0];
+  assert(!S.drawCards(G).some(q => q.fu), `${S.FUSION_MAX} recettes secrètes au plus par partie`);
+  G.picks = []; G.spit = []; G.e = []; G.ev.length = 0;
+  G.spit.push({ x: G.p.x + 300, y: G.p.y, vx: -190, vy: 0, l: 3, d: 9 });
+  for (let i = 0; i < 60 && G.spit.length; i++) S.step(G, 1 / 30, 0, 0);
+  assert(!G.spit.length && G.ev.some(e => e.t === 'block'), 'calzone : les pizzas avalent les crachats');
 
   G.over = true; G.p.hp = 0; S.revive(G);
   assert(!G.over && G.rev && G.p.hp === G.s.maxhp && G.p.inv > 0, 'résurrection');

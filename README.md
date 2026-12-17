@@ -45,7 +45,8 @@ Chaque plat passe un **palier tous les 6 niveaux** : au niveau 6 il devient sa r
 - Chaque vague survécue rapporte **1 point de compétence** pour faire progresser ton chef entre les parties (Poigne de fer, Estomac d'acier, Bonne étoile…).
 - La pause montre tes plats et tous tes bonus, et la partie est **sauvegardée** : tu peux quitter et reprendre plus tard.
 - **Commandes du service** : trois défis gardés d'une partie à l'autre (vagues, critiques, bonbonnes…), chacun rapporte des points de compétence en plus.
-- **Recettes secrètes** : un plat en recette signature plus le bon ingrédient donne une carte de fusion (Sauce arrabbiata, Bolognaise, Minestrone…). Le **livre de recettes** garde celles que tu as trouvées.
+- **Recettes secrètes** : un plat en recette signature plus le bon ingrédient donne une carte qui change ta façon de jouer, **2 au plus par partie** : traînée de sauce qui brûle (Sauce arrabbiata), monstres ligotés (Bolognaise), soin à chaque monstre rassasié par la soupe (Minestrone), couronne de pizzas qui arrête les crachats (Calzone), explosion à chaque coup reçu (Chili con carne), baguettes qui repoussent tout (Fougasse). Le **livre de recettes** garde celles que tu as trouvées.
+- Le jeu est en **anglais** si ton navigateur n'est pas en français (`?lang=fr` ou `?lang=en` pour forcer).
 - À la fin, l'addition te dit ce que tu as **presque** eu : un record, une commande ou une recette à portée de main.
 - Une fois par partie, tu peux **revivre** en regardant une pub de 30 secondes. C'est toi qui choisis : pas de pub si tu refuses.
 
@@ -60,6 +61,7 @@ Du HTML, du JavaScript et [three.js](https://threejs.org/), sans aucune étape d
 | `render3d.js` | Rendu 3D de la cuisine, des monstres et des effets |
 | `sim.test.js` | Un bot joue des parties complètes, vérifie les règles et l'équilibrage |
 | `android/` | Appli Android : une WebView qui se met à jour toute seule |
+| `crazygames.sh` | Fabrique le zip pour CrazyGames (la version web + leur SDK : pub récompensée, sauvegarde liée au compte) |
 
 ```sh
 # Jouer en local : ouvrir index.html dans un navigateur
@@ -67,6 +69,6 @@ Du HTML, du JavaScript et [three.js](https://threejs.org/), sans aucune étape d
 node sim.test.js
 ```
 
-À chaque push sur `main`, GitHub Actions lance les tests, construit l'APK signée et la publie en [release](https://github.com/jessux/la-dalle/releases). L'appli Android télécharge la nouvelle version toute seule au lancement.
+À chaque push sur `main`, GitHub Actions lance les tests, construit l'APK signée et la publie en [release](https://github.com/jessux/la-dalle/releases). L'appli Android télécharge la nouvelle version toute seule au lancement. La release contient aussi `la-dalle-crazygames.zip`, prêt à envoyer sur CrazyGames.
 
 Bon service, chef ! 👨‍🍳

@@ -2,3 +2,5 @@ la-dalle.apk
 *.idsig
 android/out/
 .claude/
+cg/
+la-dalle-crazygames.zip

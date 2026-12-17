@@ -28,10 +28,11 @@ jobs:
           # +2 : la version 2 est déjà installée à la main
           export KEYSTORE="$RUNNER_TEMP/cle.keystore" VERSION=$((GITHUB_RUN_NUMBER + 2))
           bash android/build.sh
+          bash crazygames.sh
           echo "$VERSION" > version.txt
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Publier la release
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
-        run: gh release create "v$VERSION" la-dalle.apk version.txt --title "La Dalle v$VERSION" --notes "${NOTES:-Version $VERSION}"
+        run: gh release create "v$VERSION" la-dalle.apk version.txt la-dalle-crazygames.zip --title "La Dalle v$VERSION" --notes "${NOTES:-Version $VERSION}"
