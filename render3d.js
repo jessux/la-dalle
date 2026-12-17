@@ -298,7 +298,7 @@ const R3 = (() => {
 
     for (const k of ['gob', 'vif', 'gros', 'crache', 'gelee', 'mini']) pool(k, 420, geo(k), skinMat); pool('boss', 12, geo('boss'), skinMat); for (const k in inst) inst[k].receiveShadow = true;
     pool('ombre', 420, new T.SphereGeometry(1, 9, 7), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true); // seule géométrie à projeter l'ombre des monstres
-    for (const [k, n] of [['tomate', 260], ['pizza', 14], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
+    for (const [k, n] of [['tomate', 260], ['pizza', 26], ['piment', 60], ['baguette', 60], ['gaz', 8], ['coin', 260], ['spit', 300], ['repas', 20], ['aimant', 20], ['chunk', 420], ['oeil', 80]]) pool(k, n, 0, 0, k === 'gaz' || k === 'pizza' || (!LOW && k !== 'spit' && k !== 'coin'));
     pool('nouille', 600); pool('grille', 40);
     const flat = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tx = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     const deco = (k, n, m, o) => { pool(k, n, o && o.g || flat, m); inst[k].renderOrder = 1; inst[k].receiveShadow = !!(o && o.s); };

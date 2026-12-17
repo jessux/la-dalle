@@ -21,7 +21,7 @@ function run(n, move, T) {
     assert(Number.isFinite(G.p.x + G.p.hp + G.xp), 'état fini');
     assert(G.coins.length <= S.MAX_COINS && G.e.length <= S.MAX_E + 60, 'plafonds');
   }
-  return { wave: G.wave, t: Math.round(G.t), lvl: G.lvl, kills: G.kills, peak, l5: lv[5], l10: lv[10], over: G.over, w: JSON.stringify(G.w) };
+  return { wave: G.wave, t: Math.round(G.t), lvl: G.lvl, kills: G.kills, peak, l5: lv[5], l10: lv[10], over: G.over, w: JSON.stringify(G.w), fu: Object.keys(G.f).join(' ') };
 }
 
 const idle = [1, 2, 3, 4, 5].map(n => run(n, () => [0, 0]));
@@ -30,7 +30,7 @@ console.table(idle); console.table(bots);
 assert(bots.every(r => r.over), 'la difficulté finit toujours par gagner');
 const med = a => a.map(r => r.wave).sort((x, y) => x - y)[a.length >> 1];
 assert(med(bots) > med(idle), 'bouger doit payer');
-assert(med(bots) >= 8 && med(bots) <= 40, 'durée de partie raisonnable');
+assert(med(bots) >= 8 && med(bots) <= 50, 'durée de partie raisonnable'); // bot expert ; 50 vagues ≈ 20 min avec les recettes secrètes
 // Sauvegarde : une partie rechargée depuis JSON continue exactement pareil
 {
   seed = 42; const A = S.newGame();
@@ -38,6 +38,27 @@ assert(med(bots) >= 8 && med(bots) <= 40, 'durée de partie raisonnable');
   const B = JSON.parse(JSON.stringify(A)), s0 = seed, go = G => { for (let i = 0; i < 300; i++) { S.step(G, 1 / 30, ...S.bot(G)); G.ev.length = 0; } };
   go(A); seed = s0; go(B);
   assert(A.e.length > 20, 'partie bien avancée'); assert.deepEqual(B, A, 'sauvegarde fidèle');
+}
+// Commandes du service, recettes secrètes, résurrection
+{
+  seed = 7; const T = S.orders({ pts: 0 });
+  assert.equal(new Set(T.ord.map(o => o.k)).size, 3, '3 commandes de sortes différentes');
+  assert(T.ord.every(o => S.orderText(o) && o.r >= 2), 'texte et récompense');
+  T.ord[0] = { k: 'kills', n: 1, r: 2 };
+  const G = S.newGame(T); G.kills = 5; S.step(G, 1 / 30, 0, 0);
+  assert(G.ord[0].ok && G.ev.some(e => e.t === 'order'), 'commande servie en cours de partie');
+  const { won } = S.settle(T, G);
+  assert(won === 2 && T.pts === 2 && T.ord.length === 3 && !T.ord.some(o => o.k === 'kills' && o.n === 1), 'commande payée puis remplacée');
+
+  G.w = { tomate: 6, piment: 1 }; G.picks = [0];
+  const c = S.drawCards(G).find(q => q.fu);
+  assert(c && c.k === 'tomate', 'recette secrète proposée');
+  S.choose(G, c); G.picks = [0];
+  assert(G.f.tomate && !S.drawCards(G).some(q => q.fu), 'une seule fois');
+  S.settle(T, G); assert(T.fu.tomate && T.lv.tomate === 6, 'livre de recettes');
+
+  G.over = true; G.p.hp = 0; S.revive(G);
+  assert(!G.over && G.rev && G.p.hp === G.s.maxhp && G.p.inv > 0, 'résurrection');
 }
 // Compétences : coût croissant, effets appliqués, la chance paie
 const T = { pts: 3 };
@@ -56,4 +77,5 @@ const pros = Array.from({ length: 6 }, (_, i) => run(i + 1, S.bot, max));
 console.table(pros);
 assert(pros.every(r => r.over), 'même un chef au max finit par tomber');
 assert(med(pros) > med(bots), 'les compétences comptent');
+assert(bots.concat(pros).some(r => r.fu), 'les bots trouvent des recettes secrètes (leurs effets tournent sans planter)');
 console.log('OK, vague médiane : immobile', med(idle), '/ bot', med(bots), '/ bot compétences rang 10', med(pros));

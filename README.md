@@ -44,6 +44,10 @@ Chaque plat passe un **palier tous les 6 niveaux** : au niveau 6 il devient sa r
 - Aux vagues 8, 13, 18… **un car de touristes** débarque : trois fois plus de monstres.
 - Chaque vague survécue rapporte **1 point de compétence** pour faire progresser ton chef entre les parties (Poigne de fer, Estomac d'acier, Bonne étoile…).
 - La pause montre tes plats et tous tes bonus, et la partie est **sauvegardée** : tu peux quitter et reprendre plus tard.
+- **Commandes du service** : trois défis gardés d'une partie à l'autre (vagues, critiques, bonbonnes…), chacun rapporte des points de compétence en plus.
+- **Recettes secrètes** : un plat en recette signature plus le bon ingrédient donne une carte de fusion (Sauce arrabbiata, Bolognaise, Minestrone…). Le **livre de recettes** garde celles que tu as trouvées.
+- À la fin, l'addition te dit ce que tu as **presque** eu : un record, une commande ou une recette à portée de main.
+- Une fois par partie, tu peux **revivre** en regardant une pub de 30 secondes. C'est toi qui choisis : pas de pub si tu refuses.
 
 ## Sous le capot
 

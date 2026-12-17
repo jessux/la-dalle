@@ -94,6 +94,26 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 .tal>small{font-size:14px;color:#8a6f55}
 .tal button{grid-column:2;grid-row:1/4;min-width:6.2em;background:var(--red);color:var(--cream);padding:10px 14px;border-radius:12px;box-shadow:0 4px 0 #8f1f12;font-size:17px;white-space:nowrap}
 .tal button:disabled{background:#c9b48c;box-shadow:none;cursor:default}
+/* commandes du service (accueil), fin de partie « Presque ! », recette secrète, livre de recettes, pub */
+#home #ord{background:var(--cream);color:var(--ink);text-align:left;width:min(400px,100%);margin:16px auto 0;padding:10px 16px;border-radius:6px;font-size:15px}
+#home #ord p{font-size:15px;margin:0 0 4px;max-width:none}
+#home #ord div{display:flex;justify-content:space-between;gap:12px;color:var(--ink);text-align:left;padding:2px 0}
+#ord b,#bill .ok b{color:#1d7a4a}
+#bill #near{display:block;background:#ffe9a8;margin:-6px -8px 12px;padding:8px 12px;border-radius:6px}
+#bill #near b{display:block;color:var(--red);font:22px "Lilita One",Impact,sans-serif-black,sans-serif}
+#bill #near span{display:block;font-weight:800}
+.card.fu{--k:#1d7a4a;background:linear-gradient(#fff5dc,#cdf0bd)}
+.ov>p:not(#pts){color:var(--cream);font-weight:800;text-align:center;max-width:24em}
+#adbox{background:var(--cream);width:min(420px,100%);padding:26px 20px;border-radius:6px;text-align:center}
+#adbox b{display:block;font-size:44px;color:var(--red)}
+#rcp{background:var(--cream);width:min(560px,100%);padding:4px 18px;border-radius:6px;flex:none}
+.rc{display:flex;gap:14px;align-items:center;padding:12px 0}
+.rc+.rc{border-top:3px dashed #c9b48c}
+.rc img{width:64px;height:64px;flex:none}
+.rc.off img{filter:brightness(0) opacity(.3)}
+.rc b{display:block;font-size:20px}
+.rc span{display:block;font-weight:800}
+.rc small{display:block;color:#8a6f55;font-size:14px}
 @media(max-width:600px){
 #cards{grid-template-columns:minmax(0,1fr);gap:12px}
 .card{grid-template-columns:76px minmax(0,1fr);justify-items:start;text-align:left;column-gap:14px;row-gap:2px;padding-bottom:18px}
@@ -124,11 +144,14 @@ h1{font-size:clamp(76px,20vw,136px);line-height:.95;color:var(--butter);text-sha
 <div id="combo"></div>
 <section id="home" class="ov">
   <div><h1>La Dalle</h1><p>Ils ont faim, ils sont de plus en plus nombreux, et tu es le seul chef en cuisine.</p></div>
-  <div><button id="cont" class="big" hidden></button><button id="play" class="big">Au fourneau</button><button class="alt skl">Compétences</button><p>Bouge avec le joystick. Les plats partent tout seuls. Touche les bonbonnes de gaz pour tout faire sauter.</p><small id="best"></small></div>
+  <div><button id="cont" class="big" hidden></button><button id="play" class="big">Au fourneau</button><button class="alt skl">Compétences</button><button class="alt bk">Livre de recettes</button><div id="ord"></div><p>Bouge avec le joystick. Les plats partent tout seuls. Touche les bonbonnes de gaz pour tout faire sauter.</p><small id="best"></small></div>
 </section>
 <section id="pick" class="ov" hidden><h2 id="pt"></h2><div id="cards"></div></section>
 <section id="paused" class="ov" hidden><h2>Pause</h2><div id="inv"></div><button id="resume" class="big">Reprendre</button><button id="quit" class="alt">Sauvegarder et quitter</button></section>
-<section id="end" class="ov" hidden><h2>Tu es passé à la casserole</h2><div id="bill"></div><button id="again" class="big">Nouveau service</button><button class="alt skl">Compétences</button></section>
+<section id="end" class="ov" hidden><h2>Tu es passé à la casserole</h2><div id="bill"></div><button id="again" class="big">Nouveau service</button><button class="alt skl">Compétences</button><button class="alt bk">Livre de recettes</button></section>
+<section id="revive" class="ov" hidden><h2>Tu es passé à la casserole</h2><p>Regarde une pub de 30 secondes et reprends le service avec tous tes PV. Une fois par partie.</p><button id="rv" class="big">Revivre (pub de 30 s)</button><button id="norv" class="alt">Non merci</button></section>
+<section id="ad" class="ov" hidden><p>Publicité</p><div id="adbox"><b>La Dalle</b>Joue aussi sur ordinateur et partage-le à tes potes :<br><strong>jessux.github.io/la-dalle</strong></div><p id="adt"></p></section>
+<section id="book" class="ov" hidden><h2>Livre de recettes</h2><p id="bkp"></p><div id="rcp"></div><button id="bback" class="big">Retour</button></section>
 <section id="chef" class="ov" hidden><h2 id="clv"></h2><p id="pts"></p><div id="tal"></div><button id="back" class="big">Retour</button></section>
 
 <script src="three.min.js"></script>
@@ -174,14 +197,21 @@ function size() {
   view = R3.size(W, H, DPR, Z); if (G) Object.assign(G, view);
 }
 const home = () => ({ x: W / 2, y: H - 150 });
-function show(id) { if (id === 'paused') gear(); for (const s of ['home', 'pick', 'paused', 'end']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
-const pics = {}; // icônes des plats, en image une seule fois
+function show(id) { if (id === 'paused') gear(); for (const s of ['home', 'pick', 'paused', 'end', 'revive', 'ad']) $(s).hidden = s !== id; $('hud').hidden = id === 'home'; if (id) { $('ban').classList.remove('go'); $('combo').classList.remove('on'); } }
+const pics = {}, pic = k => pics[k] ||= R3.icons[k].toDataURL(); // icônes des plats, en image une seule fois
+const dish = (k, l) => G.f[k] ? FUSIONS[k].n : l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n;
+const ordState = o => o.ok ? '✓ +' + o.r : o.k === 'jeune' && G.meals ? 'raté' : `${fmt(Math.min(orderProg(G, o), o.n))}/${fmt(o.n)}`;
 function gear() { // améliorations du personnage, affichées à la pause
   const base = newGame().s, line = (a, v) => `<div><span>${a}</span><b>${v}</b></div>`;
   const txt = k => (Object.values(TALENTS).find(t => t.s === k) || STATS[k]).t;
   const st = Object.keys(base).filter(k => Math.abs(G.s[k] - base[k]) > 1e-6 && (STATS[k] || Object.values(TALENTS).some(t => t.s === k)));
-  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(`<img src="${pics[k] ||= R3.icons[k].toDataURL()}" alt="">` + (l >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n), 'niv. ' + l + '/' + (palier(l) + 1) * SIGNATURE)).join('') +
-    (st.length ? '<hr><p>Bonus</p>' + st.map(k => `<div><span>${txt(k)(G.s[k] - base[k])}</span></div>`).join('') : '');
+  $('inv').innerHTML = '<p>Plats</p>' + Object.entries(G.w).map(([k, l]) => line(`<img src="${pic(k)}" alt="">` + dish(k, l), 'niv. ' + l + '/' + (palier(l) + 1) * SIGNATURE)).join('') +
+    (st.length ? '<hr><p>Bonus</p>' + st.map(k => `<div><span>${txt(k)(G.s[k] - base[k])}</span></div>`).join('') : '') +
+    (G.ord.length ? '<hr><p>Commandes du service</p>' + G.ord.map(o => line(orderText(o), ordState(o))).join('') : '');
+}
+function ordersHome() {
+  const T = orders(chef()); store.set('chef', T);
+  $('ord').innerHTML = '<p>Commandes du service</p>' + T.ord.map(o => `<div><span>${orderText(o)}</span><b>+${o.r}&nbsp;pts</b></div>`).join('');
 }
 const chef = () => store.get('chef') || { pts: 0 }; // compétences permanentes, voir TALENTS dans sim.js
 function fresh(g) {
@@ -211,7 +241,7 @@ function offer() {
   $('pt').textContent = G.picks[0] >= 2 ? 'Le critique est conquis !' : 'Niveau ' + (G.lvl - G.picks.filter(p => !p).length + 1);
   $('cards').replaceChildren(...G.cards.map(c => {
     const b = document.createElement('button'), e = document.createElement('em'), n = document.createElement('b'), d = document.createElement('span'), i = document.createElement('canvas');
-    b.className = 'card r' + c.r; e.textContent = RAR[c.r].n; n.textContent = c.n; d.textContent = c.d;
+    b.className = 'card ' + (c.fu ? 'fu' : 'r' + c.r); e.textContent = c.fu ? 'Recette secrète' : RAR[c.r].n; n.textContent = c.n; d.textContent = c.d;
     i.width = i.height = 220; i.getContext('2d').drawImage(R3.icons[c.k], 0, 0);
     b.append(e, i, n, d); b.onclick = () => take(c); return b;
   }));
@@ -223,7 +253,7 @@ function take(c) {
   if (G.picks.length) return offer();
   G.p.inv = Math.max(G.p.inv, .8); mode = 'play'; show(''); cv.focus();
 }
-let under = null; // écran caché sous celui des compétences
+let under = null, panel = null; // écran caché sous le panneau ouvert (compétences ou livre de recettes)
 function skills(focus) {
   const T = chef(), ks = Object.keys(TALENTS);
   $('clv').textContent = 'Chef niveau ' + ks.reduce((a, k) => a + (T[k] || 0), 1);
@@ -241,18 +271,53 @@ function skills(focus) {
   }));
   if (focus) { const b = $('tal').children[ks.indexOf(focus)].lastChild; (b.disabled ? $('back') : b).focus(); }
 }
-function openSkills() { under = mode === 'end' ? 'end' : 'home'; $(under).hidden = true; $('chef').hidden = false; skills(); $('back').focus({ preventScroll: true }); $('chef').scrollTop = 0; }
-function closeSkills() { $('chef').hidden = true; $(under).hidden = false; $(under === 'end' ? 'again' : 'play').focus(); under = null; }
+function book() {
+  const T = chef(), fu = T.fu || {}, lv = T.lv || {};
+  $('bkp').textContent = `${Object.keys(fu).length}/${Object.keys(FUSIONS).length} recettes secrètes découvertes`;
+  $('rcp').innerHTML = Object.keys(FUSIONS).map(k => {
+    const f = FUSIONS[k], ok = fu[k];
+    return `<div class="rc${ok ? '' : ' off'}"><img src="${pic(k)}" alt=""><p><b>${ok ? f.n : 'Recette secrète'}</b>` +
+      `<span>${ok ? `${WEAPONS[k].sig} + ${WEAPONS[f.i].n}` : `${WEAPONS[k].n} en recette signature + ???`}</span>` +
+      `<small>${ok ? f.d : lv[k] ? `${WEAPONS[k].n} : meilleur niveau ${lv[k]}` : 'Plat encore jamais cuisiné'}</small></p></div>`;
+  }).join('');
+}
+function openPanel(id) { under = mode === 'end' ? 'end' : 'home'; panel = id; $(under).hidden = true; $(id).hidden = false; id === 'chef' ? skills() : book(); $(id).querySelector('.big').focus({ preventScroll: true }); $(id).scrollTop = 0; }
+function closePanel() { $(panel).hidden = true; $(under).hidden = false; $(under === 'end' ? 'again' : 'play').focus(); under = panel = null; }
+// Mort : une fois par partie, on propose de revivre contre une pub
+function askRevive() { mode = 'revive'; joy = null; jx = jy = 0; store.set('run', null); setTimeout(() => { if (mode === 'revive') { show('revive'); $('rv').focus(); } }, 700); }
+// Pub de 30 s, seulement si le joueur choisit « Revivre ». ponytail: pub maison en attendant une régie ; brancher ici AdSense (adBreak « reward ») sur le web, AdMob sur Android
+function rewardAd() {
+  return new Promise(ok => { let n = 30; const t = () => { $('adt').textContent = n ? `Reprise dans ${n} s` : ''; n-- ? setTimeout(t, 1000) : ok(true); }; t(); });
+}
+async function watchAd() {
+  if (mode !== 'revive') return;
+  mode = 'ad'; show('ad');
+  if (!await rewardAd()) { mode = 'revive'; return finish(); }
+  revive(G); mode = 'play'; show(''); cv.focus(); banner('Deuxième service !');
+}
 function finish() {
   mode = 'end'; joy = null; jx = jy = 0;
   const b = store.get('best'), rec = !b || G.wave > b.wave || (G.wave === b.wave && G.kills > b.kills);
   if (rec) store.set('best', { wave: G.wave, kills: G.kills, t: G.t });
   store.set('run', null);
-  const T = chef(), won = G.wave - 1; T.pts += won; store.set('chef', T); skills();
-  const name = k => k === 'gaz' ? 'Explosions' : `${G.w[k] >= SIGNATURE ? WEAPONS[k].sig : WEAPONS[k].n}, niv. ${G.w[k]}`, line = (a, v) => `<div><span>${a}</span><b>${v}</b></div>`;
-  $('bill').innerHTML = (rec ? '<p id="rec">Nouveau record</p>' : '') + line('Vague atteinte', G.wave) + line('Monstres rassasiés', G.kills) + line('Durée du service', clock(G.t)) + line('Niveau', G.lvl) + line('Points de compétence', '+' + won) + '<hr><p>Dégâts par plat</p>' +
+  const T = chef(), { won, done } = settle(T, G); store.set('chef', T); skills(); ordersHome();
+  // « Presque ! » : ce qui était à portée, pour donner envie de relancer
+  const near = [], s = n => n > 1 ? 's' : '';
+  if (!rec && b) { const d = b.wave - G.wave; if (d === 0) near.push(`Record à ${b.kills - G.kills} monstre${s(b.kills - G.kills)} près`); else if (d <= 3) near.push(`Record à ${d} vague${s(d)} près`); }
+  for (const o of G.ord) if (!o.ok && orderProg(G, o) >= o.n * .5) near.push(`${orderText(o)} : ${fmt(orderProg(G, o))}/${fmt(o.n)}`);
+  for (const k in G.w) {
+    const l = G.w[k];
+    if (l < SIGNATURE && l >= SIGNATURE - 2) near.push(`${WEAPONS[k].n} à ${SIGNATURE - l} niveau${s(SIGNATURE - l)} de la recette signature`);
+    else if (l >= SIGNATURE && !G.f[k] && !(T.fu || {})[k]) near.push(`${WEAPONS[k].sig} + un autre plat = une recette secrète…`);
+  }
+  const [tk, gap] = Object.keys(TALENTS).map(k => [k, (T[k] || 0) + 1 - T.pts]).sort((x, y) => x[1] - y[1])[0];
+  const top = near.slice(0, 2).concat(gap <= 0 ? `De quoi améliorer ${TALENTS[tk].n} !` : `Plus que ${gap} point${s(gap)} pour ${TALENTS[tk].n} rang ${(T[tk] || 0) + 1}`);
+  const name = k => k === 'gaz' ? 'Explosions' : `${dish(k, G.w[k])}, niv. ${G.w[k]}`, line = (a, v, c) => `<div${c ? ` class="${c}"` : ''}><span>${a}</span><b>${v}</b></div>`;
+  $('bill').innerHTML = (rec ? '<p id="rec">Nouveau record</p>' : '') + `<div id="near"><b>Presque !</b>${top.map(t => `<span>${t}</span>`).join('')}</div>` +
+    line('Vague atteinte', G.wave) + line('Monstres rassasiés', G.kills) + line('Durée du service', clock(G.t)) + line('Niveau', G.lvl) +
+    '<hr>' + line('Vagues survécues', '+' + (G.wave - 1)) + done.map(o => line('✓ ' + orderText(o), '+' + o.r, 'ok')).join('') + line('Points de compétence', '+' + won) + '<hr><p>Dégâts par plat</p>' +
     Object.entries(G.tot).sort((a, b) => b[1] - a[1]).map(([k, v]) => line(name(k), fmt(v))).join('');
-  setTimeout(() => { if (mode === 'end') { show('end'); $('again').focus(); } }, 900);
+  setTimeout(() => { if (mode === 'end') { show('end'); $('again').focus({ preventScroll: true }); $('end').scrollTop = 0; } }, 900); // « Presque ! » en haut, visible
 }
 
 /* ---------- événements de la simulation -> effets ---------- */
@@ -274,6 +339,8 @@ function events() {
     else if (e.t === 'hurt') { redF = 1; beep('hurt', .1, 200, 70, .22, .16, 'square'); if (mode === 'play') navigator.vibrate?.(40); }
     else if (e.t === 'coin') beep('coin', .04, 1100, 1500, .05, .025);
     else if (e.t === 'item') { tune(659, 988); if (mode === 'play') banner(e.k === 'repas' ? 'Repas du personnel' : 'Tous les pourboires !'); }
+    else if (e.t === 'order') { if (mode === 'play') { banner(`Commande servie ! +${e.o.r} pts`); tune(659, 784, 988); } }
+    else if (e.t === 'fusion') { banner('Recette secrète : ' + FUSIONS[e.k].n); tune(523, 784, 1047, 1319); }
     else if (e.t === 'wave' && mode === 'play') { save(); banner(e.boss ? 'Le critique arrive !' : e.horde ? 'Un car de touristes !' : 'Vague ' + e.n); tune(...(e.boss ? [220, 208, 196] : e.horde ? [392, 392, 523, 659] : [392, 523])); }
   }
   G.ev.length = 0;
@@ -345,7 +412,7 @@ function frame(now) {
     for (const n of nums) { n.l -= dt; n.h += 1.6 * dt; }
     nums = nums.filter(f => f.l > 0);
   }
-  if (mode === 'play') { if (G.over) finish(); else if (G.picks.length) offer(); }
+  if (mode === 'play') { if (G.over) G.rev ? finish() : askRevive(); else if (G.picks.length) offer(); }
   draw(live ? dt : 0, raw); if (mode !== 'home') hud();
 }
 
@@ -367,7 +434,7 @@ const KEY = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', Key
 addEventListener('keydown', e => {
   if (KEY[e.code]) { keys[KEY[e.code]] = 1; if (mode === 'play') e.preventDefault(); }
   if (e.repeat) return;
-  if (under) { if (e.code === 'Escape') closeSkills(); return; }
+  if (under) { if (e.code === 'Escape') closePanel(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') mode === 'play' ? pause() : resume();
   const n = /^(?:Digit|Numpad)([123])$/.exec(e.code); if (n && mode === 'pick') take(G.cards[n[1] - 1]);
 });
@@ -375,8 +442,10 @@ addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = 0; });
 addEventListener('blur', () => { keys = {}; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 addEventListener('resize', size);
-$('play').onclick = $('again').onclick = () => start(); $('cont').onclick = () => start(store.get('run')); $('quit').onclick = quit; $('pause').onclick = pause; $('resume').onclick = resume; $('back').onclick = closeSkills;
-for (const b of document.querySelectorAll('.skl')) b.onclick = openSkills;
+$('play').onclick = $('again').onclick = () => start(); $('cont').onclick = () => start(store.get('run')); $('quit').onclick = quit; $('pause').onclick = pause; $('resume').onclick = resume; $('back').onclick = $('bback').onclick = closePanel;
+for (const b of document.querySelectorAll('.skl')) b.onclick = () => openPanel('chef');
+for (const b of document.querySelectorAll('.bk')) b.onclick = () => openPanel('book');
+$('rv').onclick = watchAd; $('norv').onclick = () => { if (mode === 'revive') finish(); };
 $('mute').onclick = () => { muted = !muted; store.set('mute', muted); $('mute').classList.toggle('off', muted); cv.focus(); };
 $('mute').classList.toggle('off', muted);
 
@@ -384,7 +453,7 @@ function boot(d) {
   try { R3.init($('w')); R3.makeIcons([...Object.keys(WEAPONS), ...Object.keys(STATS)]); }
   catch (e) { console.error(e); $('best').textContent = 'La 3D ne démarre pas : vérifie ta connexion, puis que WebGL est activé dans ton navigateur.'; $('play').disabled = true; return; }
   size();
-  skills(); homeBtns();
+  skills(); homeBtns(); ordersHome();
   const b = store.get('best'); $('best').textContent = b ? `Record : vague ${b.wave}, ${b.kills} monstres rassasiés` : '';
   if (d && d.G && !d.G.over) { G = Object.assign(newGame(), d.G); size(); if (G.picks.length) offer(); else { mode = 'paused'; show('paused'); } }
   else demo();
@@ -393,7 +462,7 @@ function boot(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' || mode === 'paused' || mode === 'pick' ? { G } : {});
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-window.__dalle = { get G() { return G; }, get mode() { return mode; }, back() { if (under) { closeSkills(); return true; } const p = mode === 'play'; pause(); return p; } }; // back : bouton Retour d'Android 
+window.__dalle = { get G() { return G; }, get mode() { return mode; }, back() { if (under) { closePanel(); return true; } if (mode === 'revive') { finish(); return true; } if (mode === 'ad') return true; const p = mode === 'play'; pause(); return p; } }; // back : bouton Retour d'Android 
 }
 </script>
 </body>

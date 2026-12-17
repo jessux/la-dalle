@@ -61,6 +61,61 @@ function learn(T, k) { // T : profil sauvegardé { pts, force, coeur, ... }
   if (!TALENTS[k] || !(T.pts >= r + 1)) return false;
   T.pts -= r + 1; T[k] = r + 1; return true;
 }
+// Recettes secrètes : un plat en recette signature + un autre plat (l'ingrédient) = une carte spéciale au niveau suivant
+const FUSIONS = {
+  tomate:    { n: 'Sauce arrabbiata', i: 'piment',    d: "Les tomates explosent à l'impact" },
+  pizza:     { n: 'Double fournée',   i: 'baguette',  d: "Une deuxième couronne de pizzas, plus large, qui tourne à l'envers" },
+  piment:    { n: 'Chili con carne',  i: 'soupe',     d: 'Explosions 30 % plus grandes, qui ralentissent' },
+  spaghetti: { n: 'Bolognaise',       i: 'tomate',    d: 'Une nouille de plus, qui rebondit plus loin' },
+  soupe:     { n: 'Minestrone',       i: 'spaghetti', d: 'La marmite déborde : flaque 25 % plus grande, qui repousse' },
+  baguette:  { n: 'Fougasse',         i: 'pizza',     d: 'Les baguettes explosent au demi-tour' },
+};
+const fusable = G => Object.keys(FUSIONS).filter(k => G.w[k] >= SIGNATURE && G.w[FUSIONS[k].i] && !G.f[k]);
+
+// Commandes du service : 3 défis gardés d'une partie à l'autre jusqu'à être réussis (en une seule partie).
+// v : objectifs possibles, du plus facile au plus dur ; récompense = 2 points par cran de difficulté
+const plat = w => w === 'soupe' ? 'la soupe' : 'les ' + WEAPONS[w].n.toLowerCase();
+const ORDERS = {
+  kills:  { v: [300, 600, 1200, 2500], t: n => `Rassasie ${n} monstres`, p: G => G.kills },
+  wave:   { v: [8, 12, 16, 20],        t: n => `Atteins la vague ${n}`, p: G => G.wave },
+  lvl:    { v: [10, 18, 26],           t: n => `Atteins le niveau ${n}`, p: G => G.lvl },
+  boss:   { v: [1, 2, 4],              t: n => n > 1 ? `Rassasie ${n} critiques` : 'Rassasie un critique', p: G => G.kk.boss || 0 },
+  gaz:    { v: [3, 6, 12],             t: n => `Fais sauter ${n} bonbonnes de gaz`, p: G => G.gx },
+  fever:  { v: [2, 4, 7],              t: n => `Déclenche ${n} coups de feu`, p: G => G.fx },
+  sig:    { v: [1, 2, 3],              t: n => n > 1 ? `Cuisine ${n} recettes signature` : 'Cuisine une recette signature', p: G => Object.values(G.w).filter(l => l >= SIGNATURE).length },
+  fusion: { v: [1, 2],                 t: n => n > 1 ? `Cuisine ${n} recettes secrètes` : 'Cuisine une recette secrète', p: G => Object.keys(G.f).length },
+  jeune:  { v: [6, 10, 14],            t: n => `Atteins la vague ${n} sans repas du personnel`, p: G => G.meals ? 0 : G.wave },
+  plat:   { v: [100, 300, 800],        t: (n, w) => `Rassasie ${n} monstres avec ${plat(w)}`, p: (G, w) => G.kw[w] || 0 },
+};
+function orders(T) { // complète le profil à 3 commandes, toutes de sortes différentes
+  T.ord = T.ord || [];
+  while (T.ord.length < 3) {
+    const ks = Object.keys(ORDERS).filter(k => !T.ord.some(o => o.k === k)), k = ks[Math.floor(Math.random() * ks.length)];
+    const i = Math.floor(Math.random() * ORDERS[k].v.length), w = Object.keys(WEAPONS)[Math.floor(Math.random() * 6)];
+    T.ord.push({ k, n: ORDERS[k].v[i], r: 2 + i * 2, ...(k === 'plat' ? { w } : {}) });
+  }
+  return T;
+}
+const orderText = o => ORDERS[o.k].t(o.n, o.w), orderProg = (G, o) => ORDERS[o.k].p(G, o.w);
+
+// Fin de partie : points (1 par vague survécue + commandes servies), commandes remplacées, livre de recettes
+function settle(T, G) {
+  const done = G.ord.filter(o => o.ok), id = o => o.k + o.n + (o.w || '');
+  const won = G.wave - 1 + done.reduce((a, o) => a + o.r, 0);
+  T.pts = (T.pts || 0) + won;
+  T.ord = (T.ord || []).filter(o => !done.some(d => id(d) === id(o)));
+  orders(T);
+  T.fu = Object.assign(T.fu || {}, G.f);
+  T.lv = T.lv || {}; for (const k in G.w) T.lv[k] = Math.max(T.lv[k] || 0, G.w[k]);
+  return { won, done };
+}
+
+// Pub regardée après la mort : une seule fois par partie, PV pleins, et les monstres autour soufflés
+function revive(G) {
+  G.over = false; G.rev = 1; G.p.hp = G.s.maxhp; G.p.inv = 3; G.spit = [];
+  G.bl.push({ x: G.p.x, y: G.p.y, r: 340, d: 60 * hpMul(G.wave), t: 0, big: 1 });
+}
+
 const rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 const hpMul = w => Math.pow(1.23, w - 1), dmgMul = w => Math.pow(1.085, w - 1);
 
@@ -74,6 +129,7 @@ function newGame(T = {}) {
     w: { tomate: 1 }, cd: {}, tot: {},
     e: [], b: [], bombs: [], spit: [], coins: [], items: [],
     xp: 0, lvl: 1, need: 5, picks: [], cards: null, kills: 0, gas: [], bl: [], gt: 2, fev: 0, ft: 0, id: 1, sp: 6, ang: 0, ev: [],
+    f: {}, ord: (T.ord || []).map(o => ({ ...o })), kk: {}, kw: {}, gx: 0, fx: 0, meals: 0, rev: 0, // recettes secrètes, commandes et leurs compteurs
   };
 }
 
@@ -82,13 +138,14 @@ const palier = L => Math.floor(L / SIGNATURE);
 const lvDmg = L => (1 + .25 * (L - 1)) * (L >= SIGNATURE ? 2 * Math.pow(1.25, palier(L) - 1) : 1);
 const pizzaCount = G => Math.min(1 + Math.ceil(G.w.pizza / 2) + G.s.qty, 12);
 const pizzaR = G => 78 + 22 * G.s.area;
-const soupR = G => Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area);
+const soupR = G => Math.min(90 + 5 * G.w.soupe, 150) * Math.sqrt(G.s.area) * (G.f.soupe ? 1.25 : 1);
 function pizzas(G) {
-  const n = pizzaCount(G), R = pizzaR(G), out = [];
-  for (let i = 0; i < n; i++) {
-    const a = G.ang + i / n * Math.PI * 2;
-    out.push({ x: G.p.x + Math.cos(a) * R, y: G.p.y + Math.sin(a) * R, a });
-  }
+  const n = pizzaCount(G), out = [];
+  for (const [R, ang, m] of G.f.pizza ? [[pizzaR(G), G.ang, n], [pizzaR(G) * 1.55, -G.ang * .8, Math.ceil(n / 2)]] : [[pizzaR(G), G.ang, n]])
+    for (let i = 0; i < m; i++) {
+      const a = ang + i / m * Math.PI * 2;
+      out.push({ x: G.p.x + Math.cos(a) * R, y: G.p.y + Math.sin(a) * R, a });
+    }
   return out;
 }
 
@@ -115,10 +172,10 @@ function hit(G, e, base, src, raw) {
   e.hp -= d; e.fl = .09;
   G.ev.push({ t: 'hit', x: e.x, y: e.y - e.r, d, c: n > 0, s: src });
   if (e.hp > 0) return;
-  e.dead = true; G.kills++;
+  e.dead = true; G.kills++; G.kk[e.k] = (G.kk[e.k] || 0) + 1; G.kw[src] = (G.kw[src] || 0) + 1;
   G.ev.push({ t: 'kill', x: e.x, y: e.y, k: e.k, r: e.r });
   coin(G, e.x, e.y, KINDS[e.k].xp);
-  if (G.ft <= 0 && (G.fev += 1 / feverNeed(G.wave)) >= 1) { G.fev = 0; G.ft = FEVER; G.ev.push({ t: 'fever' }); }
+  if (G.ft <= 0 && (G.fev += 1 / feverNeed(G.wave)) >= 1) { G.fev = 0; G.ft = FEVER; G.fx++; G.ev.push({ t: 'fever' }); }
   if (e.k === 'gros') G.bl.push({ x: e.x, y: e.y, r: 95, d: 14 * hpMul(G.wave), t: .14 }); // trop mangé : il explose
   if (e.k === 'gelee') for (let i = 0; i < 3; i++) spawn(G, 'mini', e.x + rnd(20, -20), e.y + rnd(20, -20));
   if (e.k === 'boss') { G.picks.push(2); G.items.push({ k: 'repas', x: e.x + 30, y: e.y }, { k: 'aimant', x: e.x - 30, y: e.y }); }
@@ -181,15 +238,15 @@ function fire(G, dt) {
       const near = G.e.filter(e => !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < RANGE);
       for (let i = 0; i < n; i++) {
         const e = near[Math.floor(rnd(near.length))];
-        if (e) G.bombs.push({ x0: p.x, y0: p.y, x: e.x + rnd(25, -25), y: e.y + rnd(25, -25), t: 0, T: .5 + i * .06, r: 68 * s.area, d: 26 * lvDmg(L) });
+        if (e) G.bombs.push({ x0: p.x, y0: p.y, x: e.x + rnd(25, -25), y: e.y + rnd(25, -25), t: 0, T: .5 + i * .06, r: 68 * s.area * (G.f.piment ? 1.3 : 1), d: 26 * lvDmg(L) });
       }
     }
     if (ready('spaghetti', 1.3)) {
-      const L = w.spaghetti, strands = Math.min(1 + s.qty, 5), used = [];
+      const L = w.spaghetti, strands = Math.min(1 + s.qty, 5) + (G.f.spaghetti ? 1 : 0), jump = 150 * s.area * (G.f.spaghetti ? 1.6 : 1), used = [];
       for (let j = 0; j < strands; j++) {
         const pts = [p.x, p.y]; let x = p.x, y = p.y;
         for (let i = 0; i < Math.min(3 + L, 20); i++) {
-          const e = nearest(G, x, y, i ? 150 * s.area : RANGE, used);
+          const e = nearest(G, x, y, i ? jump : RANGE, used);
           if (!e) break;
           used.push(e.id); x = e.x; y = e.y; pts.push(x, y);
           hit(G, e, 13 * lvDmg(L), 'spaghetti');
@@ -200,7 +257,12 @@ function fire(G, dt) {
   }
   if (w.soupe && ready('soupe', .4)) {
     const R = soupR(G);
-    for (const e of G.e) if (Math.hypot(e.x - p.x, e.y - p.y) < R + e.r) { e.slow = .6; hit(G, e, 3.5 * lvDmg(w.soupe), 'soupe'); }
+    for (const e of G.e) {
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d >= R + e.r) continue;
+      e.slow = .6; hit(G, e, 3.5 * lvDmg(w.soupe), 'soupe');
+      if (G.f.soupe && e.k !== 'boss') { e.x += (e.x - p.x) / (d || 1) * 6; e.y += (e.y - p.y) / (d || 1) * 6; }
+    }
   }
   if (w.pizza) {
     G.ang += dt * 2.6 * Math.min(rate, 2.5);
@@ -262,13 +324,13 @@ function explosions(G, dt) {
     if (!c.f) {
       if (Math.hypot(c.x - p.x, c.y - p.y) < 40) { c.f = .9; G.ev.push({ t: 'fuse' }); }
       else if (G.b.some(b => Math.hypot(b.x - c.x, b.y - c.y) < b.r + 16)) c.f = .12;
-    } else if ((c.f -= dt) <= 0) { c.out = true; G.bl.push({ x: c.x, y: c.y, r: 175, d: 40 * hpMul(G.wave), t: 0, big: 1 }); }
+    } else if ((c.f -= dt) <= 0) { c.out = true; G.gx++; G.bl.push({ x: c.x, y: c.y, r: 175, d: 40 * hpMul(G.wave), t: 0, big: 1 }); }
     if (Math.hypot(c.x - p.x, c.y - p.y) > far) c.out = true;
   }
   for (const b of G.bl.slice()) if ((b.t -= dt) <= 0) {
     b.done = true;
     G.ev.push({ t: 'boom', x: b.x, y: b.y, r: b.r, big: b.big });
-    for (const e of G.e) if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) hit(G, e, b.d, 'gaz', true);
+    for (const e of G.e) if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) hit(G, e, b.d, b.s || 'gaz', !b.s); // s : explosion d'un plat (bonus et critiques)
     for (const c of G.gas) if (!c.out && Math.hypot(c.x - b.x, c.y - b.y) < b.r + 20) c.f = Math.min(c.f || 9, .15);
   }
   G.gas = G.gas.filter(c => !c.out); G.bl = G.bl.filter(b => !b.done);
@@ -308,7 +370,7 @@ function step(G, dt, ix, iy) {
   for (const b of G.b) {
     b.l -= dt;
     if (b.k === 'baguette' && b.l < 1.65) { // demi-tour : peut retoucher les mêmes monstres
-      if (!b.back) { b.back = true; b.h = []; }
+      if (!b.back) { b.back = true; b.h = []; if (G.f.baguette) G.bl.push({ x: b.x, y: b.y, r: 80 * s.area, d: b.d, t: 0, s: 'baguette' }); }
       const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
       b.vx = dx / d * 520; b.vy = dy / d * 520;
       if (d < 22) b.l = 0;
@@ -318,12 +380,14 @@ function step(G, dt, ix, iy) {
       if (b.l <= 0) break;
       if (e.dead || Math.abs(e.x - b.x) > e.r + b.r || Math.hypot(e.x - b.x, e.y - b.y) > e.r + b.r || b.h.includes(e.id)) continue;
       b.h.push(e.id); hit(G, e, b.d, b.k);
-      if (b.pc-- <= 0) b.l = 0;
+      if (b.pc-- > 0) continue;
+      b.l = 0; // tomate mangée : avec l'arrabbiata, elle explose
+      if (b.k === 'tomate' && G.f.tomate) G.bl.push({ x: e.x, y: e.y, r: 45 * s.area, d: b.d * .5, t: 0, s: 'tomate' });
     }
   }
   for (const b of G.bombs) if ((b.t += dt) >= b.T) {
     G.ev.push({ t: 'boom', x: b.x, y: b.y, r: b.r });
-    for (const e of G.e) if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) hit(G, e, b.d, 'piment');
+    for (const e of G.e) if (Math.hypot(e.x - b.x, e.y - b.y) < b.r + e.r) { hit(G, e, b.d, 'piment'); if (G.f.piment) e.slow = 1.5; }
   }
   for (const q of G.spit) {
     q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt;
@@ -331,7 +395,7 @@ function step(G, dt, ix, iy) {
   }
   for (const i of G.items) if (Math.hypot(i.x - p.x, i.y - p.y) < 38) {
     i.got = true;
-    if (i.k === 'repas') p.hp = Math.min(s.maxhp, p.hp + s.maxhp * .35);
+    if (i.k === 'repas') { p.hp = Math.min(s.maxhp, p.hp + s.maxhp * .35); G.meals++; }
     else for (const c of G.coins) c.go = 1;
     G.ev.push({ t: 'item', k: i.k });
   }
@@ -348,6 +412,7 @@ function step(G, dt, ix, iy) {
     G.xp -= G.need; G.lvl++; G.picks.push(0);
     G.need = Math.round(5 + G.lvl * 3 + Math.pow(G.lvl, 1.75) * .55);
   }
+  for (const o of G.ord) if (!o.ok && orderProg(G, o) >= o.n) { o.ok = 1; G.ev.push({ t: 'order', o }); }
   G.e = G.e.filter(e => !e.dead); G.b = G.b.filter(b => b.l > 0); G.bombs = G.bombs.filter(b => b.t < b.T);
   G.spit = G.spit.filter(q => q.l > 0); G.coins = G.coins.filter(c => !c.got); G.items = G.items.filter(i => !i.got);
 }
@@ -359,7 +424,8 @@ function rollRarity(wave, min, luck = 0) {
   return Math.max(min, w.findIndex(q => (x -= q) < 0));
 }
 function drawCards(G) {
-  const min = G.picks[0], out = [];
+  const min = G.picks[0], out = [], fu = fusable(G)[0];
+  if (fu) out.push({ k: fu, r: 3, fu: 1, n: FUSIONS[fu].n, d: FUSIONS[fu].d });
   while (out.length < 3) {
     const r = rollRarity(G.wave, min, G.s.luck), ws = Object.keys(WEAPONS);
     const ss = Object.keys(STATS).filter(k => r >= (STATS[k].min || 0) && !(G.s[k] >= STATS[k].max));
@@ -377,7 +443,8 @@ function drawCards(G) {
   return out;
 }
 function choose(G, c) {
-  if (c.w) G.w[c.k] = c.to;
+  if (c.fu) { G.f[c.k] = 1; G.ev.push({ t: 'fusion', k: c.k }); }
+  else if (c.w) G.w[c.k] = c.to;
   else {
     G.s[c.k] = Math.min(G.s[c.k] + c.v, STATS[c.k].max || Infinity);
     if (c.k === 'maxhp') G.p.hp += c.v;
@@ -398,4 +465,4 @@ function bot(G) {
   return m > .004 ? [x / m, y / m] : [0, 0];
 }
 
-if (typeof module !== 'undefined') module.exports = { newGame, step, drawCards, choose, bot, hpMul, MAX_E, MAX_COINS, WEAPONS, STATS, TALENTS, learn, rollRarity };
+if (typeof module !== 'undefined') module.exports = { newGame, step, drawCards, choose, bot, hpMul, MAX_E, MAX_COINS, WEAPONS, STATS, TALENTS, learn, rollRarity, FUSIONS, ORDERS, orders, orderText, orderProg, settle, revive, SIGNATURE };
